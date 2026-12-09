@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#20251e">
+<title>学级裁判 · 学习工作台</title>
+<style>
+:root{color-scheme:light;--paper:#f5f6f2;--white:#fff;--ink:#191d18;--muted:#5c635b;--line:#dce0d7;--lime:#dfff67;--dark:#20251e;--green:#2b5237;--err:#9c2536;font-family:"Inter","Microsoft YaHei UI","PingFang SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-size:14px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid #3a6b40;outline-offset:3px}
+button,textarea,input,select{border-radius:5px}
+a{color:var(--green)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,span,p{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.top{height:69px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--white);padding:0 32px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;white-space:nowrap}
+.mark{display:grid;place-items:center;width:35px;height:35px;background:var(--ink);color:var(--lime);border-radius:6px}
+.mark svg{width:24px;height:24px}
+.top-actions{display:flex;align-items:center;gap:9px}
+.local{font-size:12px;color:var(--muted);margin-right:8px;white-space:nowrap}
+.local::before{content:"";display:inline-block;width:6px;height:6px;border-radius:100%;background:#477551;margin-right:7px;vertical-align:2px}
+.shell{display:grid;grid-template-columns:215px minmax(0,1fr);min-height:calc(100vh - 69px)}
+.side{display:flex;flex-direction:column;border-right:1px solid var(--line);padding:29px 17px 18px;background:#eef0e9}
+.side-label,.eyebrow{font:600 11px "IBM Plex Mono",Consolas,"Microsoft YaHei UI",monospace;color:var(--muted)}
+.side-label{padding:0 10px;margin-bottom:11px}
+.nav{display:grid;gap:5px}
+.nav button{display:flex;align-items:center;text-align:left;gap:11px;background:transparent;border:1px solid transparent;padding:12px 10px;min-width:0;font-weight:650}
+.nav button:hover{background:#e4e8dd}
+.nav button[aria-current=true]{background:var(--lime);border-color:#d3ee67}
+.nav small{margin-left:auto;color:#4d5548;font:600 11px Consolas,monospace}
+.icon{display:inline-grid;place-items:center;flex:0 0 19px;width:19px;height:19px}
+.icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.side-progress{border-top:1px solid #d2d7cb;margin:32px 9px 0;padding-top:18px;color:var(--muted)}
+.progress-row{display:flex;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:12px}
+progress{width:100%;height:5px;display:block;border:0;background:#dce0d5;border-radius:3px;overflow:hidden;color:#537656}
+progress::-webkit-progress-bar{background:#dce0d5}
+progress::-webkit-progress-value{background:#537656}
+progress::-moz-progress-bar{background:#537656}
+main{width:min(100%,1440px);padding:26px 32px 42px;margin:0 auto;min-width:0}
+.banner{position:relative;overflow:hidden;isolation:isolate;background:#20251e;color:#fff;border-radius:7px;min-height:183px;padding:29px 34px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;margin-bottom:25px}
+.banner .eyebrow{color:var(--lime);position:relative;z-index:1}
+.banner h1{font-size:42px;line-height:1.23;margin:10px 0 8px;position:relative;z-index:1}
+.banner p{color:#c5cec2;position:relative;z-index:1}
+.field-art{position:absolute;inset:0 0 0 auto;width:min(58%,520px);height:100%;object-fit:cover;opacity:.86;pointer-events:none}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,29%);gap:23px;align-items:start}
+.work-area{border-top:3px solid var(--ink);min-width:0}
+.work-heading,.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.work-heading{padding:17px 0 16px}
+.work-heading h2,.section-head h2{font-size:20px}
+.work-heading h2 small{display:block;color:var(--muted);font:600 11px Consolas,"Microsoft YaHei UI",monospace;margin-bottom:5px}
+.segment{display:flex;padding:3px;gap:3px;background:#e8ebe3;border-radius:6px}
+.segment button{white-space:nowrap;border:0;background:transparent;padding:8px 13px;font-weight:650;color:var(--muted)}
+.segment button[aria-pressed=true]{background:var(--ink);color:#fff}
+.sheet{border:1px solid var(--line);background:var(--white);border-radius:6px;padding:23px;min-width:0}
+.stem{font-size:19px;font-weight:700;line-height:1.67;margin-bottom:18px;white-space:pre-wrap}
+.step-title{display:block;font-weight:740;margin:18px 0 9px}
+.stack{display:grid;gap:9px}
+.option{display:flex;align-items:flex-start;width:100%;gap:11px;padding:10px 12px;background:var(--white);text-align:left;border:1px solid var(--line);line-height:1.55}
+.option:hover,.outline:hover{background:#f0f3e9}
+.option[aria-pressed=true]{outline:1px solid #63803a;background:#f1fbce;border-color:#63803a}
+.option .letter{flex:0 0 auto;min-width:27px;text-align:center;padding:1px 3px;color:#313b2d;background:#edf0e7;border-radius:3px;font:600 13px/22px Consolas,monospace}
+.option>span+span{min-width:0}
+.option[aria-pressed=true] .letter{background:var(--lime)}
+.option.correct{border-color:#68926a}
+.option.wrong{border-color:#bd6776}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:17px}
+.actions .spacer{margin-left:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:100%;padding:9px 13px;min-height:36px;font-weight:680;text-decoration:none;border:1px solid transparent;background:transparent}
+.outline{border-color:var(--line);background:var(--white)}
+.primary{background:var(--lime);border:1px solid #c9e64d;color:var(--ink)}
+.primary:hover{background:#e8ff91}
+.ghost{color:var(--muted);padding-inline:6px}
+.ghost:hover{color:var(--ink);text-decoration:underline}
+.case-panel{padding:15px;background:#e9ede3;border-radius:6px;border:1px solid #dce1d4}
+.case-panel h2{font-size:15px;padding:0 0 10px}
+.case-filter{margin:0 0 10px}
+.case-list{max-height:560px;overflow-y:auto;overscroll-behavior:contain}
+.case-list{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.case{width:100%;display:grid;grid-template-columns:30px 1fr;gap:8px;text-align:left;background:#f7f8f4;border:1px solid #dde1d8;align-items:center;padding:9px;line-height:1.4}
+.case[aria-current=true]{background:#fff;border-color:#667b51}
+.case-num{font:700 13px Consolas,monospace;color:#497049}
+.case-label{display:block;font-size:12px;font-weight:690;overflow-wrap:anywhere}
+.case-state{font-size:11px;color:var(--muted)}
+.case-stats{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.answer-line{font-weight:700;margin-bottom:7px}
+.notice,.claim{border-left:3px solid #748e53;background:#f0f4e8;padding:12px 13px;margin-top:13px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.62}
+.notice.error,.claim{border-color:#a14f65;background:#faf0f2}
+.notice p+p{margin-top:7px}
+.claim{margin:0 0 16px}
+.hint,.muted{color:var(--muted);font-size:13px;line-height:1.55}
+input:not([type=file]),textarea,select{border:1px solid #bdc5b7;background:white;color:var(--ink);width:100%;padding:9px 10px;line-height:1.45}
+textarea{min-height:75px;resize:vertical}
+label.field{display:grid;gap:6px;font-weight:650}
+.field+ .field{margin-top:12px}
+.split{display:grid;grid-template-columns:minmax(180px,.34fr) minmax(0,1fr);gap:19px;margin-top:14px}
+.list-pane{display:grid;gap:6px;align-content:start}
+.list-pane button{text-align:left}
+.list-pane button[aria-current=true]{background:var(--lime);border-color:#c8dc6f}
+.doc{white-space:pre-wrap;line-height:1.8;overflow-wrap:anywhere;margin:13px 0 0}
+.doc-frame{width:100%;height:470px;border:1px solid var(--line);margin-top:14px}
+.bullet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:15px}
+.bullet h3{font-size:18px;margin:7px 0 12px}
+.bullet dl{display:grid;gap:7px;margin:0}
+.bullet dt{font-weight:700}
+.bullet dd{margin:0 0 6px;white-space:pre-wrap;line-height:1.58;overflow-wrap:anywhere}
+.clue-picks{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 17px}
+.clue-picks button{border:1px dashed #b3bea9;background:#f6f8f1;text-align:left;padding:5px 7px}
+.clue-picks button[aria-pressed=true]{border-style:solid;background:var(--lime)}
+.tabs-row{display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap}
+.trial-form .step-title:first-child{margin-top:0}
+.trial-form .option{padding:8px 10px}
+.trial-form .option span:last-child small{display:block;color:var(--muted);font-size:12px}
+.sub-section{border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
+.sub-section h3{font-size:16px;margin-bottom:8px}
+dialog{width:min(610px,calc(100% - 26px));max-height:88vh;overflow:auto;border:1px solid #949d90;border-radius:8px;padding:23px;background:var(--white);color:var(--ink)}
+dialog::backdrop{background:#11180fb3}
+.dialog-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:15px}
+.dialog-head h2{font-size:21px}
+.square{width:35px;height:35px;flex:none;padding:0}
+.import-block+ .import-block{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.import-block h3{font-size:15px;margin-bottom:6px}
+.import-block input{display:block;max-width:100%;margin:8px 0}
+.import-block textarea{margin-top:9px}
+#status{position:fixed;z-index:3;bottom:16px;right:16px;max-width:min(430px,calc(100vw - 32px));padding:12px 14px;border-radius:5px;color:white;background:#2c4130;box-shadow:0 4px 18px #10120d33;white-space:pre-wrap;overflow-wrap:anywhere}
+#status.error{background:#8a3242}
+.check{display:flex;gap:7px;align-items:flex-start;font-weight:500}
+.check input{width:auto}
+.mapping{border:1px solid var(--line);border-radius:5px;padding:11px;margin:9px 0 0;min-width:0}
+.mapping legend{font-weight:750;padding:0 4px}
+.mapping .check{margin:5px 0}
+.mapping .field{margin:7px 0}
+.review{display:grid;gap:9px;margin-top:15px}
+.review details summary{cursor:pointer;font-weight:740}
+.review details .doc{margin-top:10px}
+.part-list{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0}
+.part-list button[aria-current=true]{background:var(--lime);border-color:#abbf50}
+.part-label{margin-bottom:10px;font-size:15px}
+.part-source{display:block;margin-top:12px}
+.slab-figure{width:min(100%,460px);height:auto;display:block;margin:10px 0 12px;color:var(--ink)}
+.temp-evidence{margin:0 0 13px;padding:10px 13px;border-left:3px solid #748e53;background:#f0f4e8;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.temp-evidence p+p{margin-top:7px}
+@media(max-width:1050px){.shell{grid-template-columns:175px minmax(0,1fr)}main{padding-inline:23px}.workspace{grid-template-columns:minmax(0,1fr) minmax(190px,27%);gap:15px}.top{padding-inline:23px}}
+@media(max-width:820px){.shell{grid-template-columns:1fr}.side{padding:7px 16px;border-right:0;border-bottom:1px solid var(--line)}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px}.nav small,.side-label,.side-progress{display:none}.banner{margin-bottom:18px}}
+@media(max-width:610px){.top{height:auto;min-height:58px;padding:9px 12px}.brand{font-size:16px;gap:6px}.mark{width:29px;height:29px}.mark svg{width:20px;height:20px}.top-actions .local{display:none}.side{padding-inline:9px}.nav button{font-size:12px;gap:4px;padding:8px 6px}.nav .icon{width:15px;flex-basis:15px}.nav .icon svg{width:15px}main{padding:13px 12px 30px}.banner{min-height:150px;padding:18px}.banner h1{font-size:28px}.banner p{font-size:12px}.field-art{opacity:.36}.workspace,.split{grid-template-columns:1fr}.sheet{padding:15px}.stem{font-size:17px}.case-panel{margin-top:3px}.work-heading{padding:12px 0}.segment button{padding:7px 9px}.doc-frame{height:310px}}
+@media(max-width:610px){.top-actions .offline-status{display:inline;margin-right:0;font-size:11px}}
+@media(prefers-reduced-motion:no-preference){.option,.btn{transition:background-color .14s,border-color .14s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18 10 5h3l-3 7h9l-5 7h-4l3-4H6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>学级裁判</div>
+  <div class="top-actions"><span class="local" id="storage-state">本机工作台</span><button class="btn outline" id="open-import"><span class="icon" data-icon="upload" aria-hidden="true"></span>导入</button></div>
+</header>
+<div class="shell">
+  <aside class="side">
+    <p class="side-label">学习工作台</p>
+    <nav class="nav" aria-label="工作台">
+      <button data-view="study"><span class="icon" data-icon="search" aria-hidden="true"></span>自由搜索<small id="material-count"></small></button>
+      <button data-view="bullet"><span class="icon" data-icon="archive" aria-hidden="true"></span>言弹档案<small id="bullet-count"></small></button>
+      <button data-view="practice"><span class="icon" data-icon="target" aria-hidden="true"></span>学级裁判<small id="question-count"></small></button>
+      <button data-view="review"><span class="icon" data-icon="review" aria-hidden="true"></span>案件复盘</button>
+    </nav>
+    <div class="side-progress"><div class="progress-row"><span>做题进度</span><span id="progress-label"></span></div><progress id="progress"></progress></div>
+  </aside>
+  <main id="workspace"></main>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<div id="status" role="status" aria-live="polite" hidden></div>
+<script>
+"use strict";
+function parseQuestionImport(filename, input) {
+  const source = input.replace(/^\uFEFF/, '').trim();
+  if (!source) throw new Error('题库文件是空的。');
+  const extension = filename.split('.').pop().toLowerCase();
+
+  const aliases = {
+    stem: ['stem', 'question', 'prompt', 'title', '题干', '题目', '问题'],
+    options: ['options', 'choices', '选项'],
+    answer: ['answer', 'correct', 'correctanswer', '答案', '正确答案', '参考答案'],
+    explanation: ['explanation', 'analysis', '解析', '答案解析', '解释'],
+    claim: ['claim', 'statement', '论点', '陈述', '待论破陈述'],
+    evidence: ['evidence', 'source', '依据', '证据', '论据', '线索']
+  };
+
+  function key(value) {
+    return value.normalize('NFKC').trim().toLowerCase().replace(/[\s_-]/g, '');
+  }
+
+  function normalize(record, location) {
+    const fail = (message) => { throw new Error(location + '：' + message); };
+    if (!record || typeof record !== 'object' || Array.isArray(record)) {
+      fail('请将每道题写成一个对象。');
+    }
+    const entries = new Map(Object.entries(record).map(([name, value]) => [key(name), value]));
+    const get = (names) => {
+      for (const name of names) {
+        const value = entries.get(name);
+        if (value != null && value !== '') return value;
+      }
+      return undefined;
+    };
+    const field = (name) => get(aliases[name]);
+    const str = (value) => value == null ? '' : String(value).trim();
+    const stem = str(field('stem'));
+    if (!stem) fail('缺少题干。');
+
+    const rawOptions = field('options');
+    let options;
+    if (Array.isArray(rawOptions)) {
+      options = rawOptions.map(str);
+    } else if (rawOptions && typeof rawOptions === 'object') {
+      options = Object.entries(rawOptions).sort(([a], [b]) => a.localeCompare(b)).map(([, value]) => str(value));
+    } else if (typeof rawOptions === 'string' && rawOptions.trim()) {
+      const value = rawOptions.trim();
+      if (value.startsWith('[')) {
+        try {
+          const list = JSON.parse(value);
+          if (!Array.isArray(list)) fail('选项应为列表。');
+          options = list.map(str);
+        } catch {
+          fail('选项格式错误，请使用 JSON 数组或用竖线分隔。');
+        }
+      } else {
+        options = value.split(/[|｜\n]/).map(str);
+      }
+    } else {
+      options = Array.from('abcdefghijklmnopqrstuvwxyz', (letter) => {
+        return str(get([letter, '选项' + letter, 'option' + letter, 'choice' + letter]));
+      });
+      while (options.length && !options.at(-1)) options.pop();
+    }
+
+    if (options.length && (options.length < 2 || options.length > 26 || options.some(option => !option))) {
+      fail('选择题需要 2 至 26 个连续且非空的选项。');
+    }
+    const rawAnswer = field('answer');
+    if (!str(rawAnswer)) fail('缺少答案。');
+    let answer = str(rawAnswer);
+
+    if (options.length) {
+      const cleaned = str(rawAnswer).normalize('NFKC');
+      const exact = options.indexOf(str(rawAnswer));
+      let tokens;
+      if (Array.isArray(rawAnswer)) {
+        tokens = rawAnswer;
+      } else if (cleaned.startsWith('[')) {
+        try { tokens = JSON.parse(cleaned); } catch { fail('答案数组格式无效。'); }
+      } else if (/^[A-Z]+$/i.test(cleaned) && [...cleaned].every(letter => letter.toUpperCase().charCodeAt(0) - 65 < options.length)) {
+        tokens = [...cleaned];
+      } else if (exact >= 0) {
+        tokens = [rawAnswer];
+      } else {
+        tokens = cleaned.split(/[,，、;；/\s]+/).filter(Boolean);
+      }
+      if (!Array.isArray(tokens) || !tokens.length) fail('选择题答案为空。');
+      const hasZero = tokens.some(token => str(token).normalize('NFKC') === '0');
+      answer = [...new Set(tokens.map(token => {
+        const value = str(token).normalize('NFKC');
+        if (/^[A-Z]$/i.test(value)) {
+          const index = value.toUpperCase().charCodeAt(0) - 65;
+          if (index < options.length) return index;
+        }
+        const match = options.indexOf(str(token));
+        if (match >= 0) return match;
+        if (/^\d+$/.test(value)) {
+          const index = Number(value) - (hasZero ? 0 : 1);
+          if (index < options.length) return index;
+        }
+        fail('答案“' + str(token) + '”找不到对应的选项。');
+      }))].sort((a, b) => a - b);
+    }
+
+    return {
+      stem, options, answer,
+      explanation: str(field('explanation')),
+      claim: str(field('claim')),
+      evidence: str(field('evidence'))
+    };
+  }
+
+  function parseCsv() {
+    let values = [];
+    let value = '';
+    let quoted = false;
+    let closedQuote = false;
+    let line = 1;
+    let rowLine = 1;
+    const rows = [];
+
+    function finishCell() {
+      values.push(value);
+      value = '';
+      closedQuote = false;
+    }
+
+    function finishRow() {
+      finishCell();
+      if (values.some(cell => cell.trim())) rows.push({ values, line: rowLine });
+      values = [];
+    }
+
+    for (let i = 0; i < source.length; i++) {
+      const char = source[i];
+      if (quoted) {
+        if (char === '"' && source[i + 1] === '"') {
+          value += '"';
+          i++;
+        } else if (char === '"') {
+          quoted = false;
+          closedQuote = true;
+        } else {
+          value += char;
+          if (char === '\n' || (char === '\r' && source[i + 1] !== '\n')) line++;
+        }
+      } else if (char === ',') {
+        finishCell();
+      } else if (char === '\n' || char === '\r') {
+        if (char === '\r' && source[i + 1] === '\n') i++;
+        finishRow();
+        rowLine = ++line;
+      } else if (closedQuote) {
+        if (char !== ' ' && char !== '\t') throw new Error('CSV 第 ' + line + ' 行：引号后应接逗号或换行。');
+      } else if (char === '"' && !value.trim()) {
+        value = '';
+        quoted = true;
+      } else {
+        value += char;
+      }
+    }
+    if (quoted) throw new Error('CSV 第 ' + rowLine + ' 行：引号未闭合。');
+    finishRow();
+
+    const header = rows.shift();
+    if (!header || !rows.length) throw new Error('CSV 需要表头和至少一道题。');
+    if (!aliases.stem.some(name => header.values.map(key).includes(name)) ||
+        !aliases.answer.some(name => header.values.map(key).includes(name))) {
+      throw new Error('CSV 表头需要包含题干和答案两列。');
+    }
+    return rows.map(row => {
+      const location = 'CSV 第 ' + row.line + ' 行';
+      if (row.values.length > header.values.length) throw new Error(location + '：该行列数超过表头，请检查逗号和引号。');
+      return normalize(Object.fromEntries(header.values.map((name, i) => [name, row.values[i]])), location);
+    });
+  }
+
+  function parseText() {
+    const records = [];
+    let record;
+    let activeField;
+    for (const rawLine of source.split(/\r\n|\n|\r/)) {
+      const line = rawLine.trim();
+      const numbered = /^(?:#{1,6}\s*)?(?:第\s*(\d+)\s*题\s*[:：.、)]?\s*|(\d+)\s*[.、)．）]\s*)(.*)$/.exec(line);
+      const option = /^(?:[-*]\s+)?([A-Z])[.、)．）:：]\s*(.*)$/i.exec(line);
+      const field = /^(?:[-*]\s+)?(?:\*\*)?(题干|题目|问题|答案|参考答案|正确答案|解析|答案解析|论点|陈述|依据|证据|论据|question|stem|answer|explanation|claim|evidence)(?:\*\*)?\s*[:：](?:\*\*)?\s*(.*)$/i.exec(line);
+      if (numbered) {
+        record = { stem: numbered[3] };
+        records.push(record);
+        activeField = 'stem';
+      } else if (record && (option || field)) {
+        activeField = option ? option[1] : field[1];
+        record[activeField] = (option || field)[2];
+      } else if (record && line && !/^[-*_]{3,}$/.test(line)) {
+        record[activeField] += (record[activeField] ? '\n' : '') + line;
+      }
+    }
+    if (!records.length) {
+      throw new Error('文本题库需要使用“1. 题干”这样的编号，每题另起一行填写“答案：…”。');
+    }
+    return records.map((entry, i) => normalize(entry, '第 ' + (i + 1) + ' 题'));
+  }
+
+  if (extension === 'csv') return parseCsv();
+  if (extension === 'txt' || extension === 'md' || extension === 'markdown') return parseText();
+  if (extension !== 'json') throw new Error('题库文件支持 JSON、CSV、TXT 和 Markdown。');
+  let data;
+  try { data = JSON.parse(source); } catch { throw new Error('JSON 格式不完整，请检查括号、逗号和引号。'); }
+  const questions = Array.isArray(data) ? data : (data?.questions ?? data?.['题库'] ?? data?.['题目']);
+  if (!Array.isArray(questions) || !questions.length) {
+    throw new Error('JSON 题库需要一个题目数组，可放在 questions 字段中。');
+  }
+  return questions.map((record, index) => {
+    const location = '第 ' + (index + 1) + ' 题';
+    const parts = record?.parts ?? record?.['小问'];
+    if (parts == null) return normalize(record, location);
+    const stem = String(record.stem ?? record['题干'] ?? '').trim();
+    if (!stem || !Array.isArray(parts) || !parts.length) throw new Error(location + '：分问题需要题干和非空的小问列表。');
+    const seen = new Map();
+    const normalized = parts.map((part,i) => {
+      const label = location + '第 ' + (i + 1) + ' 小问';
+      const fields = normalize(part,label);
+      const key = String(part.key ?? part['编号'] ?? i+1).trim();
+      const needs = part.needs ?? part['依赖'] ?? [];
+      if (!key || seen.has(key) || !Array.isArray(needs) || needs.some(item => !seen.get(String(item)))) {
+        throw new Error(label + '：编号须唯一，依赖须引用前面能产出临时言弹的小问编号。');
+      }
+      const output = part.output ?? part['临时言弹'];
+      const yieldBullet = output == null ? null : {
+        title: String(output.title ?? output['名称'] ?? '').trim(),
+        principle: String(output.principle ?? output['参考结论'] ?? '').trim(),
+        conditions: String(output.conditions ?? output['适用条件'] ?? '').trim()
+      };
+      if (yieldBullet && (!yieldBullet.title || !yieldBullet.principle)) throw new Error(label + '：临时言弹需要名称和参考结论。');
+      seen.set(key,yieldBullet);
+      return {...fields,key,needs:[...new Set(needs.map(String))],yieldBullet};
+    });
+    return {stem,title:String(record.title ?? record['标题'] ?? ''),source:String(record.source ?? record['来源'] ?? ''),parts:normalized};
+  });
+}
+
+const sampleMaterials = [
+  {
+    id: "m-field",
+    title: "大学物理 · 第十一章：静电场的距离规律",
+    body: "点电荷的场强大小为 E = k|Q|/r²，r 是到电荷的距离。无限长均匀带电直线的场强大小为 E = |λ|/(2πε₀r)，r 是到直线的垂直距离。无限大均匀带电平面两侧的场强大小均为 E = |σ|/(2ε₀)，在同侧与距离无关。\n\n在真空中，点电荷的电通量穿过面积为 4πr² 的球面，直线电荷穿过长度 L 固定、侧面积为 2πrL 的柱面。电荷分布和对称性决定了要选哪条距离规律。"
+  },
+  {
+    id: "m-gauss",
+    title: "大学物理 · 第十一章：高斯定理与对称性",
+    body: "闭合曲面的总电通量等于它包围的净电荷除以 ε₀。外部电荷可以改变曲面上某些点的场强，但它贡献的净通量为零。\n\n若要直接从通量等式得到场强，需要借助充分的对称性，使电场的方向可知，并让需要求的场强能从通量积分中提出。无限大均匀带电平面可选薄圆柱作高斯面。两个底面平行于平面，侧面电通量为零，因而 Φ = 2EA，Q内 = σA。"
+  }
+];
+
+const sampleBullets = [
+  {
+    id: "b-laws",
+    title: "电场的距离衰减",
+    principle: "点电荷 E ∝ 1/r²，无限长均匀带电直线 E ∝ 1/r。",
+    conditions: "点电荷模型使用到电荷的径向距离。直线必须无限长且均匀带电，使用到直线的垂直距离。",
+    pitfall: "把点电荷的平方反比套到线电荷上。",
+    materialId: "m-field"
+  },
+  {
+    id: "b-area",
+    title: "对称性决定通量面积",
+    principle: "点电荷用球面，面积为 4πr²。无限长均匀带电直线用同轴圆柱面，长度固定时侧面积为 2πrL。",
+    conditions: "相应的球对称或柱对称保证通量面上参与计算的场强大小一致。",
+    pitfall: "用几何面积反推场强之前，先检查场强方向、分布和穿过各面的通量。",
+    materialId: "m-field"
+  },
+  {
+    id: "b-plane",
+    title: "带电平面的薄盒高斯面",
+    principle: "无限大均匀带电平面两侧场强大小相同，方向垂直平面。薄盒只有两个底面贡献通量，E = |σ|/(2ε₀)。",
+    conditions: "平面无限大、均匀带电，独立分析该平面产生的场。",
+    pitfall: "将有限平板边缘附近的场也视为处处均匀。",
+    materialId: "m-gauss"
+  },
+  {
+    id: "b-flux",
+    title: "净电通量与局部场强",
+    principle: "闭合曲面的总电通量 Φ = Q内/ε₀，一般需要充分的对称性才能据此求得局部场强。",
+    conditions: "任意闭合面都可写通量等式。若直接求场强，还要确定电场的方向及场强恒定的通量面。",
+    pitfall: "由净通量为零推出曲面上每处的电场为零。",
+    materialId: "m-gauss"
+  }
+];
+
+const sampleQuestions = [
+  {
+    id: "q-distance",
+    stem: "在真空中分别考察点电荷和无限长均匀带电直线。若观测点到各自电荷分布的距离从 r 增至 2r，两个模型的场强分别变为原来的多少？",
+    options: ["点电荷 1/4，直线 1/2", "点电荷 1/2，直线 1/4", "两者都是 1/4", "两者都是 1/2"],
+    answer: [0],
+    explanation: "点电荷满足 E ∝ 1/r²，距离翻倍后变为 1/4。无限长均匀带电直线满足 E ∝ 1/r，垂直距离翻倍后变为 1/2。",
+    claim: "距离都翻倍了，所以两处场强都变为原来的四分之一。",
+    evidence: "电荷分布具有不同对称性，场强随距离变化的指数也不同。",
+    breakpoints: [
+      { target: "点电荷", bulletIds: ["b-laws", "b-area"], reason: "球对称使通量分布在面积正比于 r² 的球面上，所以场强变为 1/4。" },
+      { target: "无限长均匀带电直线", bulletIds: ["b-laws", "b-area"], reason: "柱对称使通量穿过侧面积正比于 r 的圆柱面，所以场强变为 1/2。" },
+      { target: "距离从 r 增至 2r", bulletIds: ["b-laws", "b-area"], reason: "先确认电荷分布，再对两种模型分别比较场强在 r 和 2r 处的比值。" },
+      { target: "两处场强都变为原来的四分之一", bulletIds: ["b-laws", "b-area"], reason: "直线电荷具有柱对称性，场强随垂直距离按一次反比衰减。" }
+    ]
+  },
+  {
+    id: "q-plane",
+    stem: "真空中有一张无限大均匀带电平面。沿平面法线，在同一侧把到平面的距离加倍，场强大小如何变化？",
+    options: ["保持不变", "变为原来的 1/2", "变为原来的 1/4", "变为原来的 2 倍"],
+    answer: [0],
+    explanation: "薄盒两个底面的通量之和为 2EA，包围的电荷是 σA。底面离平面的距离不影响等式，所以场强大小恒为 |σ|/(2ε₀)。",
+    claim: "离带电平面更远，场线就会向周围扩散，场强一定减半。",
+    evidence: "平面对称性使场方向垂直平面，薄盒侧面通量为零。",
+    breakpoints: [
+      { target: "无限大均匀带电平面", bulletIds: ["b-plane"], reason: "借助平面对称性和薄盒高斯面，得到与距离无关的场强。" },
+      { target: "在同一侧把到平面的距离加倍", bulletIds: ["b-plane"], reason: "延长高斯柱体而保持底面积不变，包围的电荷与底面总通量关系均不变。" },
+      { target: "场强一定减半", bulletIds: ["b-plane"], reason: "无限大均匀带电平面的场线沿法线，同侧没有距离衰减。" }
+    ]
+  },
+  {
+    id: "q-gauss",
+    stem: "一个闭合曲面包围了非零净电荷，电荷分布缺少已知的对称性。仅根据包围的净电荷，可以确定下列哪个量？",
+    options: ["曲面上每个点的场强大小", "曲面上每个点的电场方向", "穿过闭合曲面的总电通量"],
+    answer: [2],
+    explanation: "高斯定理给出总电通量 Q内/ε₀。仅知道这个积分的值，无法确定电场在曲面上的局部分布。",
+    claim: "只要闭合曲面包围了电荷，就可以直接用高斯定理求出各点场强。",
+    evidence: "高斯定理给出总通量。若要从积分中提出场强，需要充分的对称性。",
+    breakpoints: [
+      { target: "闭合曲面包围了非零净电荷", bulletIds: ["b-flux"], reason: "包围的净电荷决定总通量，曲面上各点的场强还取决于具体分布。" },
+      { target: "电荷分布缺少已知的对称性", bulletIds: ["b-flux"], reason: "缺少已知对称性时，无法直接以同一个未知场强代替积分中各点的电场。" },
+      { target: "直接用高斯定理求出各点场强", bulletIds: ["b-flux"], reason: "高斯定理给出合计通量。要从通量反推场强，还需知道电场方向和场强在积分面上的分布。" }
+    ]
+  }
+];
+const slabQuestion = {
+  id:'q-slab',title:'非均匀带电的无限大平板',
+  source:'《大学物理习题与拓展》作业答案（2024） · 第 11 章 · 11.1 计算题第 2 题 · 幻灯片 8 至 11',
+  stem:'一块厚度为 b 的无限大带电平板占据 0 ≤ x ≤ b 的空间。电荷体密度为 ρ(x) = kx，其中 k > 0，取 +x 从左表面指向右表面。求平板外、平板内和场强为零的位置。',
+  parts:[
+    {
+      key:'outside',needs:[],options:[],stem:'求板外两侧任一点 P₁ 和 P₂ 的场强大小。可先写出位置 x′ 处的薄层在观测点 x 产生的有符号场强。',
+      answer:'两侧场强大小均为 kb²/(4ε₀)，左侧沿 −x，右侧沿 +x。',
+      explanation:'把平板分为位于 x′ 的无限带电薄层。每层面电荷密度 dσ = kx′dx′。板外同一侧，所有薄层场方向一致，从 0 积分到 b 得到大小。',
+      claim:'板外场强与观测点到平板的距离成反比。',
+      breakpoints:[
+        {target:'薄层',bulletIds:['b-plane'],reason:'每个无限平面薄层的场强大小与距离无关，积分叠加。'},
+        {target:'与观测点到平板的距离成反比',bulletIds:['b-plane'],reason:'各无限薄层的场强大小在同一侧与距离无关。'}
+      ],
+      yieldBullet:{title:'无限薄层的有符号场强',principle:'dEₓ = [kx′dx′/(2ε₀)] sgn(x − x′)。',conditions:'无限大平板内的均匀薄层，ρ(x′) = kx′，+x 从左到右。'}
+    },
+    {
+      key:'inside',needs:['outside'],options:[],stem:'求板内任一点 P 的场强大小。观测点 x 两侧薄层的贡献应怎样叠加？',
+      answer:'场强大小为 |k(2x² − b²)|/(4ε₀)。',
+      explanation:'板内左边薄层贡献 +x 方向，右边薄层贡献 −x 方向。Eₓ = (k/2ε₀)[∫₀ˣ x′dx′ − ∫ₓᵇ x′dx′] = k(2x² − b²)/(4ε₀)。',
+      claim:'板内两边的薄层场强可以按大小直接相加。',
+      breakpoints:[
+        {target:'两侧薄层',bulletIds:['b-plane','part:outside'],reason:'用薄层的有符号场强，以观测点为分界，分段积分。'},
+        {target:'按大小直接相加',bulletIds:['b-plane','part:outside'],reason:'来自两侧的贡献方向相反，应带符号相加。'}
+      ],
+      yieldBullet:{title:'板内有符号场强',principle:'Eₓ(x) = k(2x² − b²)/(4ε₀)。',conditions:'板内 0 ≤ x ≤ b，+x 从左到右。场强大小取 |Eₓ|。'}
+    },
+    {
+      key:'zero',needs:['inside'],options:[],stem:'求场强为零的位置，并说明它在板内还是板外。',
+      answer:'x = b/√2。零场强位置是板内一个与板面平行的平面。',
+      explanation:'令板内有符号场强等于零，在 0 ≤ x ≤ b 中取正根。板外场强大小恒为 kb²/(4ε₀)，因此板外无零场强位置。',
+      claim:'场强在板的几何中心 x = b/2 处为零。',
+      breakpoints:[
+        {target:'场强为零的位置',bulletIds:['part:inside'],reason:'令板内 Eₓ(x) = 0 并检查解是否在定义域内。'},
+        {target:'几何中心',bulletIds:['part:inside'],reason:'密度随 x 变化，代入板内场强可见 b/2 处场强非零。'}
+      ]
+    }
+  ]
+};
+const physicsChapters = {
+  11:'静电场',
+  12:'静电场中的导体和电介质',
+  13:'恒定磁场',
+  14:'电磁感应与电磁场理论',
+  15:'狭义相对论',
+  16:'量子物理基础'
+};
+const chapterPrinciples = {
+  11:[
+    ['coulomb','库仑定律与场强叠加','把带电体分为电荷元 dq，写 d𝐄 = dq 𝐑/(4πε₀|𝐑|³)，再做矢量积分。','静电场。𝐑 从电荷元指向观测点。先用对称性判断保留的分量。'],
+    ['potential','电势叠加与场强积分','标量电势可直接叠加。静电场中 V(B) − V(A) = −∫ₐᵇ 𝐄·d𝐥。使用 V=0 的参考点固定加法常量。','点电荷电势公式通常以无穷远为零。无限带电体可选有限参考点。'],
+    ['gauss','高斯定理与对称性','闭合面上的总电通量为 Q内/ε₀。配合球、柱或平面对称性，可以把未知场强从积分中提出。','高斯定理适用于任意闭合面。直接求场强时须验证场强大小和方向在积分面上的变化。']
+  ],
+  12:[
+    ['conductor','导体静电平衡','导体内部 𝐄=0，整个导体等势。由导体内部高斯面可求内表面总电荷，再用电荷守恒求外表面电荷。','导体已达静电平衡。接地固定电势，并允许电荷与大地交换。'],
+    ['capacitor','电容与连接条件','C=Q/U。持续连接理想电源时 U 固定，电容器两极断开且各自绝缘时自由电荷固定。','先判定是否断开和是否接地。使用该介质和几何对应的电容。'],
+    ['dielectric','介质中的电位移','闭合面上 ∮𝐃·d𝐒=Q自由；在线性各向同性介质中 𝐃=ε𝐄。','要从通量直接求 D，需要相应对称性。分层介质应逐层使用各自的 ε。']
+  ],
+  13:[
+    ['current','载流导线的毕奥–萨伐尔定律','d𝐁 = μ₀ I d𝐥×𝐑/(4π|𝐑|³)，按导线几何与方向做矢量叠加。','稳恒电流。𝐑 指向观测点，直线延长线上的电流元叉积为零。'],
+    ['ampere','安培环路定理','稳恒电流在真空中满足 ∮𝐁·d𝐥=μ₀I穿过。先求环路所包围的电流。','用环路方程直接求 B 需要足够对称性，注意环路及穿越方向符号。'],
+    ['force','磁场对电荷和电流的作用','𝐅=q𝐯×𝐁。载流导线元受力 d𝐅=I d𝐥×𝐁。匀强磁场中垂直入射时 r=mv/(|q|B)。','电荷负号会改变受力方向。圆轨道半径式使用垂直磁场的速度分量和非相对论动量。']
+  ],
+  14:[
+    ['flux','法拉第电磁感应定律','ε=−dΦ/dt。先写带符号的磁通量，再对时间求导。位置、面积、方向和磁场都可能随时间变。','方向按选定的面法线及右手环向确定。线圈各匝磁通相同可乘匝数。'],
+    ['motion','动生电动势','沿运动导体积分 ε=∫(𝐯×𝐁)·d𝐥。转动时每个线元的速度由其到转轴的距离决定。','适用于导体运动产生的电动势。先选积分正方向，必要时分段。'],
+    ['inductance','磁链、自感与互感','线性介质中自感磁链 Ψ=LI，互感磁链可写 Ψ₂₁=MI₁。几何固定时感应电动势对磁链取负的时间导数。','明确穿过的是哪一组线圈、匝数以及磁通方向。电感不变时才可直接提出。'],
+    ['displacement','位移电流与安培–麦克斯韦定律','位移电流密度为 ∂𝐃/∂t。环路磁场由穿过所选曲面的传导电流与位移电流共同决定。','线性真空取 𝐃=ε₀𝐄。平行板间忽略边缘效应时可用轴对称性。']
+  ],
+  15:[
+    ['lorentz','洛伦兹变换','标准构型下 x′=γ(x−vt)，t′=γ(t−vx/c²)，γ=1/√(1−v²/c²)。对事件差使用同样的变换。','两惯性系相对匀速运动。先确定速度方向与原坐标系。'],
+    ['proper','固有时与固有长度','同一只钟上两事件的间隔是固有时 Δτ。尺静止系测得固有长度 L₀，运动系同步测量得 L₀/γ。','时间间隔要用同一对事件。长度的两端位置必须在测量参考系中同时取得。'],
+    ['energy','相对论能量与动量','E=γmc²，p=γmv，E²=(pc)²+(mc²)²，动能 K=E−mc²。','m 指静质量。碰撞或衰变以同一参考系下的总能量与总动量守恒。'],
+    ['escape','牛顿引力下的逃逸速度','以无穷远为势能零点，临界逃逸满足 ½mv² − GMm/R = 0。','使用球对称天体的牛顿引力模型。令 v=c 只能得到半径估算，事件视界须用广义相对论解释。']
+  ],
+  16:[
+    ['photon','光子能量与光电效应','E光=hν=hc/λ，逸出电子最大动能 Kₘₐₓ=hν−A，遏止电压满足 eUₛ=Kₘₐₓ。','单光子模型，入射频率达到阈值才能放出光电子。'],
+    ['compton','康普顿散射','散射角 θ 对应波长增加 Δλ=h(1−cosθ)/(mₑc)。由前后光子能量差可求反冲电子动能。','电子初始可视为静止且自由。θ 是光子的散射角。'],
+    ['matter','德布罗意波与能级','物质波满足 λ=h/p。跃迁光子能量等于两能级之差的绝对值。','低速粒子可用 p=√(2mK)，速度较高时改用相对论动量。能量单位应一致。'],
+    ['diffraction','物质波的单缝衍射','把 λ=h/p 代入单缝第一级暗纹条件 a sinθ=λ，再用两侧暗纹在屏幕上的间距求中央亮纹宽度。','a 为缝宽。远场衍射。只有角度足够小时才用 sinθ≈tanθ≈θ。'],
+    ['probability','波函数与概率密度','归一化波函数的概率密度为 |ψ(x)|²，一维区间内的概率等于该密度在区间上的积分。','使用该能级的归一化波函数，积分区间限于所求位置。']
+  ]
+};
+for (const [chapter,principles] of Object.entries(chapterPrinciples)) {
+  const materialId = 'm-physics-' + chapter;
+  sampleMaterials.push({
+    id:materialId,title:'第 ' + chapter + ' 章 · ' + physicsChapters[chapter],
+    body:principles.map(([,title,principle,conditions]) => title + '\n' + principle + '\n' + conditions).join('\n\n')
+  });
+  sampleBullets.push(...principles.map(([key,title,principle,conditions]) => ({
+    id:'physics-' + chapter + '-' + key,title,principle,conditions,materialId
+  })));
+}
+const physicsBank = [
+  {"id":"bank-11-disk","chapter":11,"title":"无限带电平面的等效圆盘","source":"《大学物理习题与拓展》作业答案（2024） · 第 11 章 · 幻灯片 6–7","stem":"真空中，一无限大均匀带电平面的面电荷密度为 σ ≠ 0。观测点距平面 a，正下方以垂足为中心画半径 R 的圆。圆内电荷在该点产生的场强大小恰为整个平面贡献的一半，求 R。","parts":[{"key":"disk","needs":[],"stem":"沿圆盘轴线，推导半径 R 的圆形带电区域在该点的场强。","options":[],"answer":"E圆 = |σ|/(2ε₀) × [1 − a/√(a²+R²)]。","explanation":"取半径 r、宽 dr 的圆环，面积 2πr dr；横向分量抵消，轴向贡献为 |σ| ar dr/[2ε₀(a²+r²)^(3/2)]，从 0 到 R 积分。","yieldBullet":{"title":"圆盘轴线场强","principle":"E圆 = |σ|[1 − a/√(a²+R²)]/(2ε₀)。","conditions":"垂足在圆心，a > 0，圆盘均匀带电。"},"breakpoints":[{"target":"圆盘轴线","bulletIds":["physics-11-coulomb"],"reason":""}]},{"key":"radius","needs":["disk"],"stem":"用圆盘轴线场强与无限大平面的场强比较，求半径 R。","options":[],"answer":"R = √3 a。","explanation":"无限均匀平面场强大小为 |σ|/(2ε₀)。令圆盘公式中的括号等于 1/2，得 a/√(a²+R²)=1/2。","breakpoints":[{"target":"圆盘轴线场强","bulletIds":["part:disk"],"reason":"无限均匀平面场强大小为 |σ|/(2ε₀)。令圆盘公式中的括号等于 1/2，得 a/√(a²+R²)=1/2。"}]}]},
+  {"id":"bank-11-rod-force","chapter":11,"title":"带电细棒对轴上电荷的作用力","source":"《大学物理习题与拓展》作业答案（2024） · 第 11 章 · 幻灯片 12","stem":"电荷 Q > 0 均匀分布在长 L 的细棒上。细棒延长线上的 P 点距中心 O 为 a > L/2，P 处有点电荷 q > 0。求细棒对该点电荷的静电力。","parts":[{"key":"element","needs":[],"stem":"以 O 为原点，OP 方向为 +x。写出坐标 x 上的微元电荷以及它对 P 点的沿轴力。","options":[],"answer":"dq = (Q/L) dx，dF = kₑqQ dx/[L(a−x)²]，沿 OP。","explanation":"各电荷微元距 P 为 a−x > 0，同号电荷相斥，因此贡献方向一致。","yieldBullet":{"title":"库仑力微元","principle":"dF = kₑqQ dx/[L(a−x)²]，方向沿 OP。","conditions":"均匀带电细棒，P 在棒外延长线上，且 Q、q 均为正。"},"breakpoints":[{"target":"微元电荷","bulletIds":["physics-11-coulomb"],"reason":""}]},{"key":"force","needs":["element"],"stem":"沿全棒积分库仑力微元，得到合力大小和方向。","options":[],"answer":"F = kₑqQ/(a²−L²/4)，方向沿 OP。","explanation":"积分范围为 −L/2 到 +L/2。积分后括号为 1/(a−L/2)−1/(a+L/2)，消去前因子的 L。","breakpoints":[{"target":"库仑力微元","bulletIds":["part:element"],"reason":"积分范围为 −L/2 到 +L/2。积分后括号为 1/(a−L/2)−1/(a+L/2)，消去前因子的 L。"}]}]},
+  {"id":"bank-11-cube-flux","chapter":11,"title":"立方体角上点电荷的电通量","source":"《大学物理习题与拓展》作业答案（2024） · 第 11 章 · 幻灯片 13","stem":"点电荷 q 位于一个小立方体的顶点 A。取一个不经过 A 的立方体外侧面，求通过该面的向外电通量。","parts":[{"key":"compensate","needs":[],"stem":"通过补偿法消除点电荷在小立方体边界上的困难，找出一个可以直接使用高斯定理的大曲面。","options":[],"answer":"将八个相同小立方体补成大立方体，使 A 位于大立方体中心。","explanation":"以 A 为中心可向各坐标象限镜像布置相同小立方体。大立方体六个外表面等价，每个大面包含四个小面。","yieldBullet":{"title":"大立方体的对称分面","principle":"中心电荷使六个大面的通量相同，每个大面上的四个小面也通量相同。","conditions":"点电荷在大立方体中心，所求小面属于大立方体外表面。"},"breakpoints":[{"target":"高斯定理","bulletIds":["physics-11-gauss"],"reason":""}]},{"key":"flux","needs":["compensate"],"stem":"利用大立方体的对称分面和高斯定理求所选小面的电通量。","options":[],"answer":"Φ = q/(24ε₀)。","explanation":"完整大立方体包围 q，通量 q/ε₀；所求小面为一个大面的四分之一，一个大面占总通量的六分之一。","breakpoints":[{"target":"大立方体的对称分面","bulletIds":["part:compensate"],"reason":"完整大立方体包围 q，通量 q/ε₀；所求小面为一个大面的四分之一，一个大面占总通量的六分之一。"}]}]},
+  {"id":"bank-11-uniform-sphere","chapter":11,"title":"均匀带电实心球的场强曲线","source":"《大学物理习题与拓展》作业答案（2024） · 第 11 章 · 幻灯片 18–19","stem":"一个半径为 R、总电荷 Q 的均匀带电实心球，求电场强度大小 E 随球心距离 r 的变化，并描述关系曲线。","parts":[{"key":"enclosed","needs":[],"stem":"借助球对称性，求同心高斯面包围的净电荷 Q内(r)。","options":[],"answer":"r≤R 时 Q内=Q(r/R)³，r≥R 时 Q内=Q。","explanation":"体电荷密度恒为 3Q/(4πR³)，球内所包围电荷按体积比例增加。","yieldBullet":{"title":"同心高斯面包围量","principle":"Q内(r) = Q(r/R)³（r≤R），Q内(r)=Q（r≥R）。","conditions":"均匀带电实心球，同心球形高斯面。"},"breakpoints":[{"target":"球对称性","bulletIds":["physics-11-gauss"],"reason":""}]},{"key":"field","needs":["enclosed"],"stem":"使用同心高斯面包围量求场强，并写出曲线在球内、球面和球外的特征。","options":[],"answer":"球内 E = |Q|r/(4πε₀R³)，球外 E = |Q|/(4πε₀r²)，二者在 r=R 处连续。","explanation":"球对称性使场在高斯面上沿径向且大小恒定，故 E=|Q内|/(4πε₀r²)。曲线从原点线性升高，跨过表面后按平方反比下降。","breakpoints":[{"target":"同心高斯面包围量","bulletIds":["part:enclosed"],"reason":"球对称性使场在高斯面上沿径向且大小恒定，故 E=|Q内|/(4πε₀r²)。曲线从原点线性升高，跨过表面后按平方反比下降。"}]}]},
+  {"id":"bank-11-uniform-cylinder","chapter":11,"title":"均匀带电圆柱的场强曲线","source":"《大学物理习题与拓展》作业答案（2024） · 第 11 章 · 幻灯片 20–21","stem":"半径 R 的无限长圆柱体均匀带电，体电荷密度为 ρ。求场强大小 E 与到轴线距离 r 的关系。","parts":[{"key":"enclosed","needs":[],"stem":"求半径 r、长度 L 的同轴圆柱形高斯面包围电荷，并确定哪些面有通量。","options":[],"answer":"Q内 = πρL min(r²,R²)；两端面通量为零，仅侧面有通量。","explanation":"轴对称使电场径向分布，且无限长条件保证场与轴向位置无关。","yieldBullet":{"title":"同轴柱面的包围量与通量面","principle":"Q内=πρL min(r²,R²)，通量只过面积 2πrL 的侧面。","conditions":"无限长且体电荷密度均匀，同轴柱形高斯面。"},"breakpoints":[{"target":"同轴圆柱形高斯面","bulletIds":["physics-11-gauss"],"reason":""}]},{"key":"field","needs":["enclosed"],"stem":"用同轴柱面的包围量与通量面求内外场强大小。","options":[],"answer":"柱内 E=|ρ|r/(2ε₀)，柱外 E=|ρ|R²/(2ε₀r)。","explanation":"两端无通量，因此场强大小乘侧面积等于 |Q内|/ε₀；两条公式在柱面处连续。","breakpoints":[{"target":"同轴柱面的包围量与通量面","bulletIds":["part:enclosed"],"reason":"两端无通量，因此场强大小乘侧面积等于 |Q内|/ε₀；两条公式在柱面处连续。"}]}]},
+  {"id":"bank-11-rod-v","chapter":11,"title":"均匀带电细杆两处的电势","source":"《大学物理习题与拓展》作业答案（2024） · 第 11 章 · 幻灯片 43–45","stem":"均匀带电细杆长 L，线电荷密度为 λ。取无穷远电势为零。求细杆延长线上距最近一端 a 的电势，以及细杆中垂线上距杆 b 的电势，其中 a、b > 0。","parts":[{"key":"element","needs":[],"stem":"建立电势微元，分别写出延长线观测点和中垂线观测点到电荷微元的距离。","options":[],"answer":"dV = kₑλ dx/s；延长线 s=a+x（从近端量 x），中垂线 s=√(b²+x²)（从中点量 x）。","explanation":"电势为标量，电荷微元 λdx 按点电荷电势公式叠加，无需分解方向。","yieldBullet":{"title":"细杆两处的电势微元","principle":"dV = kₑλdx/s，延长线 s=a+x，中垂线 s=√(b²+x²)。","conditions":"有限均匀细杆，零电势选在无穷远，两种情况的坐标原点不同。"},"breakpoints":[{"target":"电势微元","bulletIds":["physics-11-potential"],"reason":""}]},{"key":"axis","needs":["element"],"stem":"利用电势微元求延长线点的电势。","options":[],"answer":"V = kₑλ ln[(a+L)/a]。","explanation":"从杆近端 x=0 积分至 x=L。","breakpoints":[{"target":"电势微元","bulletIds":["part:element"],"reason":"从杆近端 x=0 积分至 x=L。"}]},{"key":"bisector","needs":["element"],"stem":"利用电势微元求中垂线点的电势。","options":[],"answer":"V = 2kₑλ asinh[L/(2b)]。","explanation":"以中点为原点，从 −L/2 到 L/2 积分，利用被积函数的偶对称性变为两倍的正半积分。等价结果为 2kₑλln[(L/2+√(b²+L²/4))/b]。","breakpoints":[{"target":"电势微元","bulletIds":["part:element"],"reason":"以中点为原点，从 −L/2 到 L/2 积分，利用被积函数的偶对称性变为两倍的正半积分。等价结果为 2kₑλln[(L/2+√(b²+L²/4))/b]。"}]}]},
+  {"id":"bank-11-hole","chapter":11,"title":"无限带电平面圆孔轴上的场强与电势","source":"《大学物理习题与拓展》作业答案（2024） · 第 11 章 · 幻灯片 52–58","stem":"无限大平面均匀带电，面电荷密度为 σ，中间有半径 R 的圆孔。以孔心 O 为原点、垂直平面为 x 轴，取 V(O)=0。求 x 轴上的场强和电势。","parts":[{"key":"complement","needs":[],"stem":"用割补法表示带圆孔的平面，写出完整平面和待扣除圆盘在 x>0 处各自的场强。","options":[],"answer":"完整平面 Eₓ=σ/(2ε₀)；半径 R 的同密度圆盘 Eₓ=[σ/(2ε₀)](1−x/√(x²+R²))。","explanation":"在圆孔位置补入同密度圆盘构成完整平面，原系统的场为完整平面的场减去圆盘场。","yieldBullet":{"title":"完整平面减圆盘","principle":"x>0 时 Eₓ,平=σ/(2ε₀)，Eₓ,盘=σ[1−x/√(x²+R²)]/(2ε₀)。","conditions":"圆盘与圆孔同心、共面，观测点在孔轴上。"},"breakpoints":[{"target":"割补法","bulletIds":["physics-11-coulomb"],"reason":""}]},{"key":"field","needs":["complement"],"stem":"用完整平面减圆盘得出两侧统一的有符号轴向场强。","options":[],"answer":"Eₓ(x) = σx/[2ε₀√(x²+R²)]。","explanation":"在 x>0 处相减，按镜面对称性向另一侧作奇延拓。孔心场强为零。","yieldBullet":{"title":"孔轴有符号场强","principle":"Eₓ(x) = σx/[2ε₀√(x²+R²)]。","conditions":"孔轴上的有符号分量，原点为孔心，σ 可取正或负。"},"breakpoints":[{"target":"完整平面减圆盘","bulletIds":["part:complement"],"reason":"在 x>0 处相减，按镜面对称性向另一侧作奇延拓。孔心场强为零。"}]},{"key":"potential","needs":["field"],"stem":"利用孔轴有符号场强，以孔心为电势零点求 V(x)。","options":[],"answer":"V(x) = −σ[√(x²+R²)−R]/(2ε₀)。","explanation":"从孔心到 x 沿轴积分 −Eₓ。该电势为偶函数，在 x=0 处为零。","breakpoints":[{"target":"孔轴有符号场强","bulletIds":["part:field"],"reason":"从孔心到 x 沿轴积分 −Eₓ。该电势为偶函数，在 x=0 处为零。"}]}]},
+  {"id":"bank-12-grounded-sphere","chapter":12,"title":"接地导体球的感应总电荷","source":"《大学物理习题与拓展》作业答案（2024） · 第 12 章 · 幻灯片 5","stem":"半径 R 的球形导体接地，球心 2R 处有外部点电荷 −q，其中 q>0。求球面感应净电荷。","parts":[{"key":"center-v","needs":[],"stem":"将球心电势拆为球面感应电荷与外部点电荷的贡献。","options":[],"answer":"V心 = kₑQ感/R − kₑq/(2R)。","explanation":"所有球面微元到球心距离均为 R，因此其电势贡献只与感应净电荷有关。","yieldBullet":{"title":"球心电势叠加式","principle":"V心=kₑQ感/R − kₑq/(2R)。","conditions":"球面所有电荷元到球心等距，外部点电荷在距球心 2R 处。"},"breakpoints":[{"target":"球心电势","bulletIds":["physics-11-potential"],"reason":""}]},{"key":"net","needs":["center-v"],"stem":"用球心电势叠加式和接地条件，求球面感应净电荷。","options":[],"answer":"Q感=q/2。","explanation":"接地导体在静电平衡时为零电势，令球心电势叠加式为零。","breakpoints":[{"target":"球心电势叠加式","bulletIds":["part:center-v"],"reason":"接地导体在静电平衡时为零电势，令球心电势叠加式为零。"}]}]},
+  {"id":"bank-12-concentric-ground","chapter":12,"title":"接地同心内球壳的电荷","source":"《大学物理习题与拓展》作业答案（2024） · 第 12 章 · 幻灯片 7","stem":"两个同心金属薄球壳半径分别为 R₁\u003cR₂。外壳偏离地面很远且总电荷为 Q，内壳接地。求内球壳所带的电荷。","parts":[{"key":"potential","needs":[],"stem":"设内壳净电荷为 q，写出内壳电势。","options":[],"answer":"V内=kₑ(q/R₁+Q/R₂)。","explanation":"球对称性下，外壳任一点的电荷都位于半径 R₂。外壳对内壳的电势贡献为 kₑQ/R₂，内壳自电势为 kₑq/R₁。","yieldBullet":{"title":"内壳电势叠加式","principle":"V内=kₑ(q/R₁+Q/R₂)。","conditions":"同心薄球壳，忽略接地线对对称性的影响。"},"breakpoints":[{"target":"内壳电势","bulletIds":["physics-12-conductor"],"reason":""}]},{"key":"charge","needs":["potential"],"stem":"使用内壳电势叠加式和接地条件求 q。","options":[],"answer":"q=−Q R₁/R₂。","explanation":"令 V内=0。Q 是外壳净电荷，已经包含其内外两面电荷。","breakpoints":[{"target":"内壳电势叠加式","bulletIds":["part:potential"],"reason":"令 V内=0。Q 是外壳净电荷，已经包含其内外两面电荷。"}]}]},
+  {"id":"bank-12-four-surfaces","chapter":12,"title":"两平行导体板的四面电荷","source":"《大学物理习题与拓展》作业答案（2024） · 第 12 章 · 幻灯片 10","stem":"两块面积均为 S、具有一定厚度的大导体板平行放置，左板带电 Q₁、右板带电 Q₂。四个平面由左至右依次为 A、B、C、D。忽略边缘效应，求各面的电荷面密度。","parts":[{"key":"linear","needs":[],"stem":"用两板金属内部场强为零和各板电荷守恒建立方程。","options":[],"answer":"σA=σD，σB=−σC；σA+σB=Q₁/S，σC+σD=Q₂/S。","explanation":"把每个表面视为无限平面，各自产生大小为 |σ|/(2ε₀) 的场。在两板金属内部写有符号场强为零的方程，加减可得前两式。","yieldBullet":{"title":"四面电荷约束","principle":"σA=σD，σB=−σC，且两板各自的面密度之和为 Q₁/S 和 Q₂/S。","conditions":"导体静电平衡，忽略边缘效应。"},"breakpoints":[{"target":"金属内部场强为零","bulletIds":["physics-12-conductor"],"reason":""}]},{"key":"density","needs":["linear"],"stem":"求解四面电荷约束，写出电荷面密度。","options":[],"answer":"σA=σD=(Q₁+Q₂)/(2S)，σB=(Q₁−Q₂)/(2S)，σC=(Q₂−Q₁)/(2S)。","explanation":"总电荷之和分到两个外表面。再代入左、右两板各自的守恒式得到内表面电荷。","breakpoints":[{"target":"四面电荷约束","bulletIds":["part:linear"],"reason":"总电荷之和分到两个外表面。再代入左、右两板各自的守恒式得到内表面电荷。"}]}]},
+  {"id":"bank-12-radii","chapter":12,"title":"远隔相连导体球的表面电荷","source":"《大学物理习题与拓展》作业答案（2024） · 第 12 章 · 幻灯片 12–13","stem":"球形导体的半径分别为 R 和 r（R>r）。两球相距很远，用很长的细导线相连，达到静电平衡后的共同电势为 V。求两球表面电荷面密度与曲率半径的关系。","parts":[{"key":"voltage","needs":[],"stem":"在远隔导体球近似下，写出半径 a 的球的电量 qₐ 与电势 V 的关系。","options":[],"answer":"qₐ ≈ 4πε₀aV。","explanation":"导线使两球等势。相距远且导线细时，近似忽略另一球及导线对该球电势的影响。","yieldBullet":{"title":"等势球的带电量","principle":"qₐ≈4πε₀aV。","conditions":"导体球近似孤立，导线足够细，另一球的影响可忽略。"},"breakpoints":[{"target":"远隔导体球","bulletIds":["physics-12-conductor"],"reason":""}]},{"key":"density","needs":["voltage"],"stem":"由等势球的带电量写出面密度对半径的关系。","options":[],"answer":"σ(a)≈ε₀V/a，故 σ小/σ大≈R/r（V≠0）。","explanation":"用 qₐ 除以球面积 4πa²。共同电势一定时，面密度的绝对值与曲率半径成反比。","breakpoints":[{"target":"等势球的带电量","bulletIds":["part:voltage"],"reason":"用 qₐ 除以球面积 4πa²。共同电势一定时，面密度的绝对值与曲率半径成反比。"}]}]},
+  {"id":"bank-12-sp-energy","chapter":12,"title":"带电导体球的静电场能","source":"《大学物理习题与拓展》作业答案（2024） · 第 12 章 · 幻灯片 33","stem":"真空中有半径 R 的孤立导体球，带电 Q。求整个静电场的能量。","parts":[{"key":"density","needs":[],"stem":"应用高斯定理写出球内外场强与能量密度。","options":[],"answer":"球内 u=0；球外 u(r)=Q²/(32π²ε₀r⁴)。","explanation":"球外场强大小 |Q|/(4πε₀r²)，真空电场能量密度 u=ε₀E²/2。","yieldBullet":{"title":"球外电场能量密度","principle":"u(r)=Q²/(32π²ε₀r⁴)，r≥R；球内 u=0。","conditions":"孤立球形导体，静电平衡，真空。"},"breakpoints":[{"target":"高斯定理","bulletIds":["physics-11-gauss"],"reason":""}]},{"key":"energy","needs":["density"],"stem":"用球外电场能量密度积分得到总场能。","options":[],"answer":"W=Q²/(8πε₀R)。","explanation":"体积微元是 4πr²dr，从 R 积分到无穷远。","breakpoints":[{"target":"球外电场能量密度","bulletIds":["part:density"],"reason":"体积微元是 4πr²dr，从 R 积分到无穷远。"}]}]},
+  {"id":"bank-12-stretch","chapter":12,"title":"断电后拉开平行板所做的功","source":"《大学物理习题与拓展》作业答案（2024） · 第 12 章 · 幻灯片 35","stem":"空气平行板电容器的极板面积为 S，原间距为 d，充电至电量 q 后断开电源。忽略边缘效应，缓慢拉开两板，使间距变为 2d。求外力做功。","parts":[{"key":"energy-law","needs":[],"stem":"断开电源后哪个量保持不变？写出板距为 x 时的储能。","options":[],"answer":"电极自由电荷量 q 保持不变。W(x)=q²x/(2ε₀S)。","explanation":"C(x)=ε₀S/x，断电后不能用固定电压比较前后能量。","yieldBullet":{"title":"断电时的储能函数","principle":"W(x)=q²x/(2ε₀S)。","conditions":"电极电荷 q 不变，空气近似真空，忽略边缘效应。"},"breakpoints":[{"target":"断开电源","bulletIds":["physics-12-capacitor"],"reason":""}]},{"key":"work","needs":["energy-law"],"stem":"利用断电时的储能函数，求缓慢拉开过程的外力功。","options":[],"answer":"A外=q²d/(2ε₀S)。","explanation":"缓慢操作时动能变化可忽略，断电后无电源能量输入，外力做功等于储能增加 W(2d)−W(d)。","breakpoints":[{"target":"断电时的储能函数","bulletIds":["part:energy-law"],"reason":"缓慢操作时动能变化可忽略，断电后无电源能量输入，外力做功等于储能增加 W(2d)−W(d)。"}]}]},
+  {"id":"bank-12-plate-force","chapter":12,"title":"充电平行板的相互吸引力","source":"《大学物理习题与拓展》作业答案（2024） · 第 12 章 · 幻灯片 37","stem":"空气平行板电容器两板面积均为 S，间距远小于板的线度，分别带电 +Q 和 −Q，电荷均匀。求两板之间的相互吸引力大小。","parts":[{"key":"one-plate","needs":[],"stem":"区分整个电容器的板间电场与单个极板对另一块板产生的场，写出后一种场强。","options":[],"answer":"E他=|Q|/(2ε₀S)。","explanation":"单个大均匀带电平面产生 |σ|/(2ε₀) 的场。两板在间隙的总场加倍，但一个极板所受的合力只用另一板产生的场。","yieldBullet":{"title":"另一极板的场强","principle":"E他=|Q|/(2ε₀S)。","conditions":"均匀带电大极板、忽略边缘效应，求板对板的作用。"},"breakpoints":[{"target":"单个极板","bulletIds":["b-plane"],"reason":""}]},{"key":"force","needs":["one-plate"],"stem":"利用另一极板的场强求吸引力大小。","options":[],"answer":"F=Q²/(2ε₀S)。","explanation":"把极板上的电荷量乘以另一极板产生的场强；两块板电荷相反，力为吸引。","breakpoints":[{"target":"另一极板的场强","bulletIds":["part:one-plate"],"reason":"把极板上的电荷量乘以另一极板产生的场强；两块板电荷相反，力为吸引。"}]}]},
+  {"id":"bank-12-middle-sheet","chapter":12,"title":"固定电势差下插入带电薄板","source":"《大学物理习题与拓展》作业答案（2024） · 第 12 章 · 幻灯片 38","stem":"A、B 两平行极板面积均为 S、间距 d。B 接地，A 电势固定为 U₀。在正中央平行插入同面积、电荷量为 Q 的导体薄板 C。忽略边缘效应和 C 的厚度，求 C 的电势。","parts":[{"key":"two-fields","needs":[],"stem":"以 A 到 B 为 +x，设 AC、CB 间有符号场强分别为 E₁、E₂。写出两者满足的电场跳变和极板电势约束。","options":[],"answer":"E₂−E₁=Q/(ε₀S)，(E₁+E₂)d/2=U₀。","explanation":"跨过 C 的高斯薄盒给出场跳变。A 到 B 电势降为对两段场强沿 +x 的积分。","yieldBullet":{"title":"C 两侧场强约束","principle":"E₂−E₁=Q/(ε₀S)，E₁+E₂=2U₀/d。","conditions":"C 在正中央，两边距均为 d/2，C 厚度与边缘效应可忽略。"},"breakpoints":[{"target":"电场跳变","bulletIds":["physics-12-conductor"],"reason":""}]},{"key":"voltage","needs":["two-fields"],"stem":"用 C 两侧场强约束求导体薄板电势 U_C。","options":[],"answer":"U_C=U₀/2+Qd/(4ε₀S)。","explanation":"解得 E₂=U₀/d+Q/(2ε₀S)。因 B 接地，U_C 就等于从 C 到 B 的电势降 E₂ d/2。","breakpoints":[{"target":"C 两侧场强约束","bulletIds":["part:two-fields"],"reason":"解得 E₂=U₀/d+Q/(2ε₀S)。因 B 接地，U_C 就等于从 C 到 B 的电势降 E₂ d/2。"}]}]},
+  {"id":"bank-12-sphere-cap","chapter":12,"title":"球形空气电容器的电容与储能","source":"《大学物理习题与拓展》作业答案（2024） · 第 12 章 · 幻灯片 39","stem":"两同心金属薄球壳半径为 R₁\u003cR₂，之间为空气，内外壳分别带 +Q、−Q。求球形电容器的电容和储存的能量。","parts":[{"key":"field","needs":[],"stem":"应用高斯定理，求两球壳之间的场强。","options":[],"answer":"E(r)=Q/(4πε₀r²)，方向沿径向向外。","explanation":"在 R₁\u003cr\u003cR₂ 选同心高斯面，只包围 +Q。","yieldBullet":{"title":"球壳间径向场","principle":"E(r)=Q/(4πε₀r²)。","conditions":"同心球壳，R₁\u003cr\u003cR₂，空气近似真空，内壳带 +Q。"},"breakpoints":[{"target":"高斯定理","bulletIds":["physics-11-gauss"],"reason":""}]},{"key":"cap","needs":["field"],"stem":"用球壳间径向场积分求电势差，并求电容。","options":[],"answer":"ΔV=Q(1/R₁−1/R₂)/(4πε₀)，C=4πε₀R₁R₂/(R₂−R₁)。","explanation":"沿径向对场从 R₁ 积分到 R₂ 得内壳对外壳的电势差，再使用定义 C=Q/ΔV。","yieldBullet":{"title":"球形电容","principle":"C=4πε₀R₁R₂/(R₂−R₁)。","conditions":"空气近似真空，R₂>R₁，电容指两球壳之间。"},"breakpoints":[{"target":"球壳间径向场","bulletIds":["part:field"],"reason":"沿径向对场从 R₁ 积分到 R₂ 得内壳对外壳的电势差，再使用定义 C=Q/ΔV。"}]},{"key":"energy","needs":["cap"],"stem":"使用球形电容求存储的总电场能量。","options":[],"answer":"W=Q²(R₂−R₁)/(8πε₀R₁R₂)。","explanation":"保持电容器几何尺寸，用 W=Q²/(2C) 代入。","breakpoints":[{"target":"球形电容","bulletIds":["part:cap"],"reason":"保持电容器几何尺寸，用 W=Q²/(2C) 代入。"}]}]},
+  {"id":"bank-13-half-arcs","chapter":13,"title":"同心半圆弧回路的半径比","source":"《大学物理习题与拓展》作业答案（2024） · 第 13 章 · 幻灯片 10","stem":"半径 R₁ > R₂ 的两个同心半圆弧，用两条沿径向的直导线闭合成一个平面回路。已知径向导线在圆心 O 的磁场为零，回路磁感应强度大小为内弧单独产生的场强的 2/3。求 R₁ 与 R₂ 的关系。","parts":[{"key":"arc","needs":[],"stem":"计算半圆弧的圆心磁场，并判断两条圆弧的贡献方向。","options":[],"answer":"Bᵢ = μ₀I/(4Rᵢ)，两弧磁场方向相反。","explanation":"毕奥–萨伐尔定律对圆弧积分即为整圆圆心磁场的半值。闭合电流绕内外弧的圆周方向相反。","yieldBullet":{"title":"两半圆弧有符号叠加","principle":"以较小半圆弧的磁场方向为正，B净 = (μ₀I/4)(1/R₂ − 1/R₁)。","conditions":"两弧同心，电流大小相同，径向导线在圆心的贡献为零。"},"breakpoints":[{"target":"计算半圆弧的圆心磁场","bulletIds":["physics-13-current"],"reason":"毕奥–萨伐尔定律对圆弧积分即为整圆圆心磁场的半值。闭合电流绕内外弧的圆周方向相反。"}]},{"key":"ratio","needs":["arc"],"stem":"比较净场与内弧场的大小，代入题给比例求两个半径的关系。","options":[],"answer":"R₁ = 3R₂。","explanation":"B净/B₂ = 1 − R₂/R₁ = 2/3，解得 R₂/R₁ = 1/3。","breakpoints":[{"target":"比较净场与内弧场的大小","bulletIds":["part:arc"],"reason":"B净/B₂ = 1 − R₂/R₁ = 2/3，解得 R₂/R₁ = 1/3。"}]}]},
+  {"id":"bank-13-current-sheet","chapter":13,"title":"四分之一圆柱薄片的轴上磁场","source":"《大学物理习题与拓展》作业答案（2024） · 第 13 章 · 幻灯片 11–12","stem":"半径 R = 1.0 cm 的无限长四分之一圆柱形金属薄片，沿轴向均匀通过电流 I = 10.0 A。取横截面上的薄片位于轴心的左上四分之一圆周，电流垂直截面向里。求轴线上一点的磁感应强度大小及方向。","parts":[{"key":"element","needs":[],"stem":"用圆心角分割薄片，写出电流和磁场大小的微元。","options":[],"answer":"dI = (2I/π)dθ，dB = μ₀I dθ/(π²R)。","explanation":"总弧角是 π/2，均匀轴向电流使电流元与 dθ 成正比。每条细条按距轴心为 R 的无限长直导线处理。","yieldBullet":{"title":"等角细条的磁场大小","principle":"dB = μ₀I dθ/(π²R)，方向与从电流元指向轴心的半径垂直。","conditions":"恒定电流沿无限长圆柱的轴向均匀分布。"},"breakpoints":[{"target":"用圆心角分割薄片","bulletIds":["physics-13-current"],"reason":"总弧角是 π/2，均匀轴向电流使电流元与 dθ 成正比。每条细条按距轴心为 R 的无限长直导线处理。"}]},{"key":"sum","needs":["element"],"stem":"对磁场微元的两个直角分量积分，求出合磁场。","options":[],"answer":"B = √2 μ₀I/(π²R) ≈ 1.8×10⁻⁴ T，方向朝左下，与水平夹 45°。","explanation":"按右手定则，各磁场微元都在左下象限。两个分量的绝对值分别含 sinθ 和 cosθ，在 0 到 π/2 之间的积分均为 1。","breakpoints":[{"target":"对磁场微元的两个直角分量积分","bulletIds":["part:element"],"reason":"按右手定则，各磁场微元都在左下象限。两个分量的绝对值分别含 sinθ 和 cosθ，在 0 到 π/2 之间的积分均为 1。"}]}]},
+  {"id":"bank-13-flux-ratio","chapter":13,"title":"长直导线右侧两个矩形的磁通量比","source":"《大学物理习题与拓展》作业答案（2024） · 第 13 章 · 幻灯片 15–16","stem":"无限长直载流导线与两个同高矩形回路位于同一平面。导线竖直，两个矩形在其右侧，竖边与导线平行。离导线的距离区间分别为 [a, 2a] 和 [2a, 4a]。法向取同一方向，求两回路的磁通量之比。","parts":[{"key":"strip","needs":[],"stem":"写出长直电流的磁场分布和面积元磁通，说明该怎样积分。","options":[],"answer":"若取与磁场同向的法向，dΦ = μ₀Iℓ dx/(2πx)，ℓ 为矩形的共同高度。","explanation":"与导线平行的窄条内各点距离 x 相同，磁场大小为 μ₀I/(2πx)。条带面积为 ℓ dx。","yieldBullet":{"title":"平行窄条的磁通","principle":"跨度 [x₁,x₂] 上的磁通为 Φ = [μ₀Iℓ/(2π)]ln(x₂/x₁)。","conditions":"两个矩形共面、在导线同一侧，法向与磁场同向取正。"},"breakpoints":[{"target":"写出长直电流的磁场分布和面积元磁通","bulletIds":["physics-13-current"],"reason":"与导线平行的窄条内各点距离 x 相同，磁场大小为 μ₀I/(2πx)。条带面积为 ℓ dx。"}]},{"key":"compare","needs":["strip"],"stem":"比较两组积分上下限，求磁通量比。","options":[],"answer":"Φ₁∶Φ₂ = 1∶1。","explanation":"两段的远端距离均为各自近端距离的 2 倍，对数差相同。第二个矩形更宽，但所在位置磁场更弱。","claim":"第二个矩形面积更大，所以磁通量必然更大。","breakpoints":[{"target":"比较两组积分上下限","bulletIds":["part:strip"],"reason":"两段的远端距离均为各自近端距离的 2 倍，对数差相同。第二个矩形更宽，但所在位置磁场更弱。"},{"target":"面积更大，所以磁通量必然更大","bulletIds":["part:strip"],"reason":"两段的远端距离均为各自近端距离的 2 倍，对数差相同。第二个矩形更宽，但所在位置磁场更弱。"}]}]},
+  {"id":"bank-13-toroid","chapter":13,"title":"矩形截面环形螺线管的磁场与磁通量","source":"《大学物理习题与拓展》作业答案（2024） · 第 13 章 · 幻灯片 23–24","stem":"横截面为矩形的密绕环形螺线管内外半径为 R₁、R₂，截面高度为 h，芯子磁导率为 μ，总匝数 N，电流 I。忽略漏磁，求芯子内与两侧区域的 B，并求穿过芯子截面的磁通量。","parts":[{"key":"current","needs":[],"stem":"画同心圆形安培环路，比较三区域的穿面自由电流代数和。","options":[],"answer":"r \u003c R₁ 或 r > R₂ 时为零，R₁ \u003c r \u003c R₂ 时为 NI（取对应的绕行方向）。","explanation":"内孔区域环路没有套链。芯区内每匝穿过环面一次。外区域每匝以相反方向穿过两次，代数和抵消。","yieldBullet":{"title":"同心安培环路的套链电流","principle":"I穿(r) 在芯区为 NI，内孔和芯外均为 0。","conditions":"理想密绕环形线圈，取同心环路，符号随绕行方向。"},"breakpoints":[{"target":"画同心圆形安培环路","bulletIds":["physics-13-ampere"],"reason":"内孔区域环路没有套链。芯区内每匝穿过环面一次。外区域每匝以相反方向穿过两次，代数和抵消。"}]},{"key":"field","needs":["current"],"stem":"把三区域的套链电流代入安培环路定律，求磁场。","options":[],"answer":"芯内 B(r) = μNI/(2πr)，内孔和芯外 B = 0。","explanation":"按环向对称性，∮H·dl = H·2πr。在芯区再用 B = μH。","yieldBullet":{"title":"芯区的径向磁场分布","principle":"磁场沿环向，大小 B(r)=μNI/(2πr)。","conditions":"R₁ \u003c r \u003c R₂，线圈密绕且忽略漏磁。"},"breakpoints":[{"target":"把三区域的套链电流代入安培环路定律","bulletIds":["part:current"],"reason":"按环向对称性，∮H·dl = H·2πr。在芯区再用 B = μH。"}]},{"key":"flux","needs":["field"],"stem":"用芯区的径向磁场分布求截面磁通量。","options":[],"answer":"Φ = μNIh/(2π) ln(R₂/R₁)。","explanation":"截面内取高度 h、径向宽度 dr 的条带。磁场垂直条带，dΦ = B(r)h dr，从 R₁ 积分到 R₂。","breakpoints":[{"target":"用芯区的径向磁场分布求截面磁通量","bulletIds":["part:field"],"reason":"截面内取高度 h、径向宽度 dr 的条带。磁场垂直条带，dΦ = B(r)h dr，从 R₁ 积分到 R₂。"}]}]},
+  {"id":"bank-13-hollow-cylinder","chapter":13,"title":"空心圆柱导线内外的磁场强度","source":"《大学物理习题与拓展》作业答案（2024） · 第 13 章 · 幻灯片 25–27","stem":"均匀电流 I 沿无限长空心圆柱导线的轴向流过，导线内半径 a，外半径 b。求空腔 r \u003c a、导体层 a \u003c r \u003c b、导体外 r > b 的磁场强度 H。","parts":[{"key":"current","needs":[],"stem":"求环路所包围的电流，尤其区分导体层内环形面积和整个圆面积。","options":[],"answer":"I包在空腔为 0，在导体层为 I(r²−a²)/(b²−a²)，在导体外为 I。","explanation":"电流密度为 I/[π(b²−a²)]。导体层内只有半径从 a 到 r 的环带穿过选定面。","yieldBullet":{"title":"空心圆柱的包围电流","principle":"导体层内 I包(r)=I(r²−a²)/(b²−a²)，空腔为 0，外部为 I。","conditions":"轴对称且导体材料里的轴向电流密度均匀。"},"breakpoints":[{"target":"求环路所包围的电流","bulletIds":["physics-13-ampere"],"reason":"电流密度为 I/[π(b²−a²)]。导体层内只有半径从 a 到 r 的环带穿过选定面。"}]},{"key":"field","needs":["current"],"stem":"把分段的包围电流代入安培环路定律，得到三个区域的 H。","options":[],"answer":"空腔 H=0。导体层 H=I(r²−a²)/[2πr(b²−a²)]。导体外 H=I/(2πr)。","explanation":"同心圆环路上 H 沿切向且大小不变，所以 H·2πr=I包。方向按电流的右手定则。","breakpoints":[{"target":"把分段的包围电流代入安培环路定律","bulletIds":["part:current"],"reason":"同心圆环路上 H 沿切向且大小不变，所以 H·2πr=I包。方向按电流的右手定则。"}]}]},
+  {"id":"bank-13-ring-force","chapter":13,"title":"对称发散磁场中圆环受力","source":"《大学物理习题与拓展》作业答案（2024） · 第 13 章 · 幻灯片 38","stem":"半径 R = 4.0 cm 的圆环水平放置，环上磁场关于竖直轴对称向外发散，大小 B = 0.10 T，方向与朝上的环面法向夹 60°。从上方俯看，环电流 I = 15.8 A 顺时针。求圆环所受安培力的大小和方向。","parts":[{"key":"split","needs":[],"stem":"把磁场分成竖直和径向分量，用叉乘判断环上电流元的竖直受力。","options":[],"answer":"B径=B sin60°，dF竖=I B sin60° dl，方向向上。","explanation":"电流元沿顺时针切向，切向与径向向外的叉乘向上。竖直磁场分量只产生水平受力。","yieldBullet":{"title":"环上竖直力密度","principle":"dF竖 = I B sin60° dl，方向向上。","conditions":"轴对称发散、磁场向外，从上看电流顺时针。"},"breakpoints":[{"target":"把磁场分成竖直和径向分量","bulletIds":["physics-13-force"],"reason":"电流元沿顺时针切向，切向与径向向外的叉乘向上。竖直磁场分量只产生水平受力。"}]},{"key":"net","needs":["split"],"stem":"合计竖直力密度并检查水平力，求圆环净受力。","options":[],"answer":"F = 2πR I B sin60° ≈ 0.34 N，方向竖直向上。","explanation":"水平力沿径向且对径位置反向，合计为零。竖直分量同向，对整个周长积分。","breakpoints":[{"target":"合计竖直力密度并检查水平力","bulletIds":["part:split"],"reason":"水平力沿径向且对径位置反向，合计为零。竖直分量同向，对整个周长积分。"}]}]},
+  {"id":"bank-13-wire-loop-force","chapter":13,"title":"长直导线与圆线圈间的净力","source":"《大学物理习题与拓展》作业答案（2024） · 第 13 章 · 幻灯片 39–41","stem":"在纸面内，竖直无限长导线中的 I₁ 向上。其右侧有一半径 R 的圆线圈，线圈中心距导线 ℓ > R，电流 I₂ 从正面看为顺时针。求导线对线圈的净磁力。","parts":[{"key":"angle","needs":[],"stem":"由最靠近导线的位置定义圆周角 θ，写出圆周各点到导线的距离及磁场。","options":[],"answer":"距离 x = ℓ − R cosθ，磁场 B = μ₀I₁/(2πx)，方向垂直纸面向里。","explanation":"以从圆心指向最近点的方向为 θ=0，圆周的水平径向投影为 −R cosθ。","yieldBullet":{"title":"圆周上的非均匀磁场","principle":"B(θ)=μ₀I₁/[2π(ℓ−R cosθ)]，方向向纸内。","conditions":"整个圆线圈位于导线右侧，ℓ>R，直线电流向上。"},"breakpoints":[{"target":"由最靠近导线的位置定义圆周角 θ","bulletIds":["physics-13-current"],"reason":"以从圆心指向最近点的方向为 θ=0，圆周的水平径向投影为 −R cosθ。"}]},{"key":"force","needs":["angle"],"stem":"由圆周上的非均匀磁场求安培力，先用对称性消去沿导线的分量。","options":[],"answer":"F = μ₀I₁I₂[ℓ/√(ℓ²−R²) − 1]，指向导线。","explanation":"沿导线的分量在上下镜像处相消。以向左为正，垂直分量为 [μ₀I₁I₂R/(2π)]∫₀²π cosθ/(ℓ−R cosθ)dθ。令 Rcosθ=ℓ−(ℓ−Rcosθ)，再用 ∫₀²π dθ/(ℓ−Rcosθ)=2π/√(ℓ²−R²)。","breakpoints":[{"target":"由圆周上的非均匀磁场求安培力","bulletIds":["part:angle"],"reason":"沿导线的分量在上下镜像处相消。以向左为正，垂直分量为 [μ₀I₁I₂R/(2π)]∫₀²π cosθ/(ℓ−R cosθ)dθ。令 Rcosθ=ℓ−(ℓ−Rcosθ)，再用 ∫₀²π dθ/(ℓ−Rcosθ)=2π/√(ℓ²−R²)。"}]}]},
+  {"id":"bank-13-wire-strip-force","chapter":13,"title":"载流长直导线与薄电流板","source":"《大学物理习题与拓展》作业答案（2024） · 第 13 章 · 幻灯片 42","stem":"无限长直导线和宽 a 的共面无限长薄电流板组成回路，两者近边距离为 a。两支路总电流大小均为 I，方向相反，电流在板宽上均匀分布。板处磁导率 μ₀。求两者之间每单位长度的作用力大小和性质。","parts":[{"key":"strip","needs":[],"stem":"对薄板取宽度 dx 的窄条，写出它所受的单位长度安培力。","options":[],"answer":"dF/ℓ = μ₀I² dx/(2πa x)，方向远离导线。","explanation":"距离导线 x 的窄条流过 dI=(I/a)dx。直导线产生 B(x)=μ₀I/(2πx)，因此 dF/ℓ=B(x)dI。","yieldBullet":{"title":"每单位长度的安培力微元","principle":"d(F/ℓ) = μ₀I² dx/(2πa x)，窄条受力远离导线。","conditions":"两路电流反向，薄板宽度 a，窄条沿导线且距离 x。"},"breakpoints":[{"target":"对薄板取宽度 dx 的窄条","bulletIds":["physics-13-force"],"reason":"距离导线 x 的窄条流过 dI=(I/a)dx。直导线产生 B(x)=μ₀I/(2πx)，因此 dF/ℓ=B(x)dI。"}]},{"key":"sum","needs":["strip"],"stem":"沿板宽合计单位长度安培力，求净力。","options":[],"answer":"F/ℓ = [μ₀I²/(2πa)] ln 2，相互排斥。","explanation":"x 从 a 到 2a，各条带受力方向一致。积分的是 B(x)dI，电流分配必须一并计入。","breakpoints":[{"target":"沿板宽合计单位长度安培力","bulletIds":["part:strip"],"reason":"x 从 a 到 2a，各条带受力方向一致。积分的是 B(x)dI，电流分配必须一并计入。"}]}]},
+  {"id":"bank-14-moving-rect","chapter":14,"title":"远离长直导线的矩形线圈","source":"《大学物理习题与拓展》作业答案（2024） · 第 14 章 · 幻灯片 7–9","stem":"无限长直导线竖直，电流 I 向上。在它右侧共面有矩形线圈，平行于导线的边长为 ℓ，初始近、远边距分别为 a、b（b>a）。线圈以速度 v 水平远离导线。求 t 时刻的磁通量与初始位置的感应电动势。取向纸内的法向为正。","parts":[{"key":"flux","needs":[],"stem":"在运动线圈内取平行于导线的窄条，求 t 时刻的磁通量。","options":[],"answer":"Φ(t) = μ₀Iℓ/(2π) ln[(b+vt)/(a+vt)]。","explanation":"长直导线的磁场为 μ₀I/(2πx)，向纸内。条带面积为 ℓ dx，积分范围为 a+vt 至 b+vt。","yieldBullet":{"title":"两条动边之间的磁通","principle":"Φ(t)=μ₀Iℓ/(2π) ln[(b+vt)/(a+vt)]。","conditions":"线圈以匀速 v 向右，磁通法向取向纸内。"},"breakpoints":[{"target":"在运动线圈内取平行于导线的窄条","bulletIds":["physics-13-current"],"reason":"长直导线的磁场为 μ₀I/(2πx)，向纸内。条带面积为 ℓ dx，积分范围为 a+vt 至 b+vt。"}]},{"key":"emf","needs":["flux"],"stem":"对运动线圈的磁通量求时间导数，并取初始瞬间。","options":[],"answer":"ε(0)= μ₀Iℓv/(2π)(1/a−1/b)，为按正法向定义的正向电动势，正面看为顺时针。","explanation":"由 ε=−dΦ/dt。线圈远离时向内的磁通减小，感应电流产生向内的磁场。","breakpoints":[{"target":"对运动线圈的磁通量求时间导数","bulletIds":["part:flux"],"reason":"由 ε=−dΦ/dt。线圈远离时向内的磁通减小，感应电流产生向内的磁场。"}]}]},
+  {"id":"bank-14-rotating-rod","chapter":14,"title":"偏心旋转金属杆两端的电势差","source":"《大学物理习题与拓展》作业答案（2024） · 第 14 章 · 幻灯片 16–17","stem":"长为 L 的金属细杆 ab 在水平面以角速度 ω 转动，转轴穿过杆上的 O 点，O 距 a 端 L/5。地磁场的竖直分量 B 与角速度方向相同。求稳态 Ua−Ub。","parts":[{"key":"radial","needs":[],"stem":"沿转轴到任一杆端取积分路径，写出该端相对转轴的电势。","options":[],"answer":"U(r)−UO = ωBr²/2。","explanation":"v=ωr，v×B 沿远离轴的径向。载流子在开路达到平衡时 E=−v×B，沿径向积分可得电势上升。","yieldBullet":{"title":"从轴到端点的电势变化","principle":"U(r)−UO = ωBr²/2，r 为端点到转轴的非负距离。","conditions":"电势差为开路稳态量，角速度与磁场的轴向分量同向。"},"breakpoints":[{"target":"沿转轴到任一杆端取积分路径","bulletIds":["physics-13-force"],"reason":"v=ωr，v×B 沿远离轴的径向。载流子在开路达到平衡时 E=−v×B，沿径向积分可得电势上升。"}]},{"key":"difference","needs":["radial"],"stem":"比较两端相对转轴的电势，求有符号的 Ua−Ub。","options":[],"answer":"Ua−Ub = −3ωBL²/10。","explanation":"两端距轴分别为 L/5 和 4L/5。两端电势都比 O 高，按题目要求用近端减远端。","breakpoints":[{"target":"比较两端相对转轴的电势","bulletIds":["part:radial"],"reason":"两端距轴分别为 L/5 和 4L/5。两端电势都比 O 高，按题目要求用近端减远端。"}]}]},
+  {"id":"bank-14-sliding-triangle","chapter":14,"title":"滑动导线闭合的等边三角回路","source":"《大学物理习题与拓展》作业答案（2024） · 第 14 章 · 幻灯片 18–21","stem":"等边三角形回路的顶点 A 在左，滑动边 CD 竖直并以速度 v 向右移动，保持三角形等边。t=0 时顶点 A 到 CD 的距离为零。匀强磁场垂直纸面向里。分别求 B=B₀（恒定）和 B=βt（β>0）时的感应电动势大小及方向。","parts":[{"key":"area","needs":[],"stem":"由三角形保持等边的几何关系，写出它的面积随时间的函数。","options":[],"answer":"S(t) = v²t²/√3。","explanation":"高 x=vt，底边 |CD|=2x/√3，因此 S= x·|CD|/2 = x²/√3。","yieldBullet":{"title":"三角回路的瞬时面积","principle":"S(t)=v²t²/√3，dS/dt=2v²t/√3。","conditions":"滑动边匀速离开 A，三角形始终等边且 t=0 时面积为零。"},"breakpoints":[{"target":"由三角形保持等边的几何关系","bulletIds":["physics-14-flux"],"reason":"高 x=vt，底边 |CD|=2x/√3，因此 S= x·|CD|/2 = x²/√3。"}]},{"key":"emf","needs":["area"],"stem":"用三角回路的瞬时面积计算磁通导数，分别求两种磁场的电动势。","options":[],"answer":"恒定磁场：|ε|=2B₀v²t/√3。线性变化磁场：|ε|=√3 βv²t²。对 t>0，两种均为逆时针。","explanation":"从正面看，向纸内磁通在增加，感应场向外。对 Φ=BS 求导，恒定情形只有 B dS/dt，变化情形还有 S dB/dt。","claim":"线性变化磁场仍只需要算 B dS/dt。","breakpoints":[{"target":"用三角回路的瞬时面积计算磁通导数","bulletIds":["part:area"],"reason":"从正面看，向纸内磁通在增加，感应场向外。对 Φ=BS 求导，恒定情形只有 B dS/dt，变化情形还有 S dB/dt。"},{"target":"只需要算 B dS/dt","bulletIds":["part:area"],"reason":"从正面看，向纸内磁通在增加，感应场向外。对 Φ=BS 求导，恒定情形只有 B dS/dt，变化情形还有 S dB/dt。"}]}]},
+  {"id":"bank-14-moving-triangle","chapter":14,"title":"远离长直导线的直角三角形线圈","source":"《大学物理习题与拓展》作业答案（2024） · 第 14 章 · 幻灯片 22–23","stem":"在纸面内竖直长直导线载有向上恒定电流 I。右侧直角三角线圈 ABC 中，A 在 C 正上方，B 在 C 正左方，AC=b，BC=a。线圈整体以速度 v 向右离开导线。当 B 到导线距离为 d 时，求感应电动势大小和方向。","parts":[{"key":"strips","needs":[],"stem":"用与导线平行的条带描述三角形，写出条带长度和磁通微元。","options":[],"answer":"距 B 的水平距离为 x 时，条带长 bx/a，dΦ=(μ₀I b/(2πa)) x dx/(d+x)（法向向里）。","explanation":"三角形高度随 x 在 0 到 a 内线性增长。到导线距离 d+x 决定条带内的场强。","yieldBullet":{"title":"三角回路的条带磁通","principle":"Φ向内(d)=(μ₀I b/(2πa))∫₀ᵃ x/(d+x) dx。","conditions":"线圈整体平移，a、b 不变，d 的导数为 v。"},"breakpoints":[{"target":"用与导线平行的条带描述三角形","bulletIds":["physics-13-current"],"reason":"三角形高度随 x 在 0 到 a 内线性增长。到导线距离 d+x 决定条带内的场强。"}]},{"key":"emf","needs":["strips"],"stem":"由三角回路的条带磁通求感应电动势，说明方向。","options":[],"answer":"|ε|=(μ₀Iv b/(2πa))[ln((d+a)/d) − a/(d+a)]，方向 B→A→C→B。","explanation":"将 x/(d+x) 写为 1−d/(d+x) 先积分，再按 d 求导并乘 v。向纸内磁通减小，感应场向纸内，所以正面看为顺时针。","breakpoints":[{"target":"由三角回路的条带磁通求感应电动势","bulletIds":["part:strips"],"reason":"将 x/(d+x) 写为 1−d/(d+x) 先积分，再按 d 求导并乘 v。向纸内磁通减小，感应场向纸内，所以正面看为顺时针。"}]}]},
+  {"id":"bank-14-coax-inductance","chapter":14,"title":"同轴电缆的单位长度自感","source":"《大学物理习题与拓展》作业答案（2024） · 第 14 章 · 幻灯片 33–35","stem":"同轴电缆由半径 R₁ 的实心圆柱导体和半径 R₂>R₁ 的薄圆筒构成，二者间的线性介质磁导率 μ=μ₀μᵣ。内外导体载大小相等、方向相反的电流，忽略中心导体内部磁场、圆筒壁厚和边缘效应。求单位长度的自感。","parts":[{"key":"field","needs":[],"stem":"选同轴圆形安培环路，确定参与储能的磁场分布。","options":[],"answer":"R₁\u003cr\u003cR₂ 时 B(r)=μI/(2πr)。外筒以外无场，内芯的磁场按题意忽略。","explanation":"芯外且外筒内的安培环路仅套链内电流 I，外筒之外两路等大反向的电流抵消。","yieldBullet":{"title":"两导体间的环向磁场","principle":"B(r)=μI/(2πr)，方向为绕内导体的环向。","conditions":"R₁\u003cr\u003cR₂，长同轴结构，内外等大反向。"},"breakpoints":[{"target":"选同轴圆形安培环路","bulletIds":["physics-13-ampere"],"reason":"芯外且外筒内的安培环路仅套链内电流 I，外筒之外两路等大反向的电流抵消。"}]},{"key":"inductance","needs":["field"],"stem":"用两导体间的环向磁场求单位长度自感，可用磁通法或能量法。","options":[],"answer":"L′ = μ/(2π) ln(R₂/R₁)。","explanation":"取单位轴向长度的径向截面，Φ′=∫B dr，除以 I 即 L′。另一法用 W′=∫[B²/(2μ)]·2πr dr，再由 W′=L′I²/2 比较。","breakpoints":[{"target":"用两导体间的环向磁场求单位长度自感","bulletIds":["part:field"],"reason":"取单位轴向长度的径向截面，Φ′=∫B dr，除以 I 即 L′。另一法用 W′=∫[B²/(2μ)]·2πr dr，再由 W′=L′I²/2 比较。"}]}]},
+  {"id":"bank-14-coupled-coils","chapter":14,"title":"两互感线圈顺串联与反串联","source":"《大学物理习题与拓展》作业答案（2024） · 第 14 章 · 幻灯片 36–40","stem":"两个线圈的自感分别为 L₁ 和 L₂，互感系数大小 M。分别求顺串联（两电流都流入同名端）与反串联（一个流入同名端，另一个流出同名端）的等效自感。","parts":[{"key":"mutual","needs":[],"stem":"分别写出顺串联与反串联时各线圈相对于串联电流的磁链。","options":[],"answer":"设 s=+1 为顺串联，s=−1 为反串联，则 λ₁=(L₁+sM)I，λ₂=(L₂+sM)I。","explanation":"串联电流大小相同。各线圈的自感磁链为 LᵢI，并按同名端约定加上互感磁链 sMI。","yieldBullet":{"title":"两线圈各自的串联磁链","principle":"λ₁=(L₁+sM)I，λ₂=(L₂+sM)I；顺串联 s=+1，反串联 s=−1。","conditions":"线性耦合，M 取正大小，磁链按串联电流参考方向。"},"breakpoints":[{"target":"分别写出顺串联与反串联时各线圈相对于串联电流的磁链","bulletIds":["physics-14-inductance"],"reason":"串联电流大小相同。各线圈的自感磁链为 LᵢI，并按同名端约定加上互感磁链 sMI。"}]},{"key":"equivalent","needs":["mutual"],"stem":"将两线圈各自的串联磁链合并，求等效自感。","options":[],"answer":"顺串联：L=L₁+L₂+2M。反串联：L=L₁+L₂−2M。","explanation":"等效磁链等于两线圈按串联参考方向的磁链之和，再除以共同电流 I。互感对两个线圈各贡献一次。","breakpoints":[{"target":"将两线圈各自的串联磁链合并","bulletIds":["part:mutual"],"reason":"等效磁链等于两线圈按串联参考方向的磁链之和，再除以共同电流 I。互感对两个线圈各贡献一次。"}]}]},
+  {"id":"bank-14-cap-magnetic-field","chapter":14,"title":"圆形平行板电容器充电时的场方向","source":"《大学物理习题与拓展》作业答案（2024） · 第 14 章 · 幻灯片 47","stem":"由零开始给圆形平行板电容器充电，上极板为正、下极板为负，忽略边缘效应。画出板间电场方向和磁场环绕方向。","parts":[{"key":"direction","needs":[],"stem":"先确定电位移的变化方向，给出板间的位移电流方向。","options":[],"answer":"板间电场和位移电流都向下。","explanation":"电场由正极板指向负极板。充电使同方向的 D 增大，因此 ∂D/∂t 向下。","yieldBullet":{"title":"板间位移电流的方向","principle":"J位移=∂D/∂t，充电时向下。","conditions":"上正下负且电场强度继续增加。"},"breakpoints":[{"target":"先确定电位移的变化方向","bulletIds":["physics-14-displacement"],"reason":"电场由正极板指向负极板。充电使同方向的 D 增大，因此 ∂D/∂t 向下。"}]},{"key":"curl","needs":["direction"],"stem":"用板间位移电流方向确定磁场环绕方向。","options":[],"answer":"从上极板向下俯视，磁场绕电容器轴线顺时针。","explanation":"取垂直于轴线的同心环路，用安培－麦克斯韦定律。右手拇指沿向下的位移电流，四指给出磁场绕行方向。","breakpoints":[{"target":"用板间位移电流方向确定磁场环绕方向","bulletIds":["part:direction"],"reason":"取垂直于轴线的同心环路，用安培－麦克斯韦定律。右手拇指沿向下的位移电流，四指给出磁场绕行方向。"}]}]},
+  {"id":"bank-15-simultaneity","chapter":15,"title":"同时事件的时间间隔","source":"《大学物理习题与拓展》作业答案（2024） · 第 15 章课件 · 幻灯片 10","stem":"K 系中，x 轴上相距 1000 m 的两点各发生一事件，两事件同时发生。K′ 系沿 x 方向相对 K 系运动，并测得两事件的发生地点相距 2000 m。求 K′ 系测得的时间间隔。","parts":[{"key":"gamma","needs":[],"stem":"用 Δt = 0 化简洛伦兹空间变换，求 γ 及相对速率。","options":[],"answer":"γ = 2，|v| = √3c/2。","explanation":"Δx′ = γ(Δx − vΔt) = γΔx，故 γ = 2；由 γ = (1 − v²/c²)⁻¹ᐟ² 得相对速率。","yieldBullet":{"title":"已确定相对速率","principle":"γ = 2，|v| = √3c/2。","conditions":"两事件在 K 系同时发生，参考系之间沿 x 轴匀速运动。"},"breakpoints":[{"target":"洛伦兹空间变换","bulletIds":["physics-15-lorentz"],"reason":""}]},{"key":"interval","needs":["gamma"],"stem":"用洛伦兹时间变换求 K′ 系的时间间隔大小。","options":[],"answer":"|Δt′| = 1000√3/c ≈ 5.77 μs。","explanation":"Δt′ = γ(Δt − vΔx/c²)；Δt = 0，故取绝对值得到所求。","breakpoints":[{"target":"洛伦兹时间变换","bulletIds":["part:gamma"],"reason":"Δt′ = γ(Δt − vΔx/c²)；Δt = 0，故取绝对值得到所求。"}]}]},
+  {"id":"bank-15-diagonal","chapter":15,"title":"沿正方形对角线运动的面积测量","source":"《大学物理习题与拓展》作业答案（2024） · 第 15 章课件 · 幻灯片 11–12","stem":"O 系中有一静止正方形，面积 100 cm²。O′ 以 0.8c 沿正方形一条对角线运动。求 O′ 所测图形的面积。","parts":[{"key":"diagonals","needs":[],"stem":"确定 O′ 同时测得的两条对角线的长度及夹角。","options":[],"answer":"平行运动方向的对角线长 6√2 cm，另一条长 10√2 cm，两条仍垂直。","explanation":"静止边长为 10 cm，两对角线原长均为 10√2 cm。沿运动方向的长度乘 √(1−0.8²)=0.6，垂直方向长度不变。","yieldBullet":{"title":"测得的对角线","principle":"d∥′ = 6√2 cm，d⊥′ = 10√2 cm，两对角线垂直。","conditions":"在 O′ 系中同时测定各顶点的位置。"},"breakpoints":[{"target":"同时测得","bulletIds":["physics-15-proper"],"reason":""}]},{"key":"area","needs":["diagonals"],"stem":"用两条垂直对角线求 O′ 测得的面积。","options":[],"answer":"60 cm²。","explanation":"对角线垂直的四边形面积等于两条对角线长度乘积的一半。","breakpoints":[{"target":"两条垂直对角线","bulletIds":["part:diagonals"],"reason":"对角线垂直的四边形面积等于两条对角线长度乘积的一半。"}]}]},
+  {"id":"bank-15-satellite","chapter":15,"title":"GPS 卫星的狭义相对论钟差","source":"《大学物理习题与拓展》作业答案（2024） · 第 15 章课件 · 幻灯片 13–14","stem":"某 GPS 卫星速度约 3.9 km/s，绕行一周 12 h。只考虑运动导致的狭义相对论效应，估算卫星钟的相对变慢量和一周积累的误差，再判断它能否忽略。","parts":[{"key":"rate","needs":[],"stem":"比较地面坐标时间和卫星固有时间，得到每秒钟差。","options":[],"answer":"卫星钟每经过地面时间 1 s 约少走 8.45×10⁻¹¹ s。","explanation":"dτ/dt = √(1−v²/c²)。由于 v ≪ c，1−dτ/dt ≈ v²/(2c²)。","yieldBullet":{"title":"卫星钟的变慢率","principle":"(dt−dτ)/dt ≈ 8.45×10⁻¹¹。","conditions":"仅计狭义相对论并近似采用恒定速率，不包含引力频移。"},"breakpoints":[{"target":"卫星固有时间","bulletIds":["physics-15-proper"],"reason":""}]},{"key":"drift","needs":["rate"],"stem":"用每秒钟差算出一周的累计时间差及其等效测距误差。","options":[],"answer":"约 3.65 μs，对应约 1.10 km，不能忽略。","explanation":"变慢率乘 43 200 s 得累计差，再乘光速得到等效测距误差。","breakpoints":[{"target":"每秒钟差","bulletIds":["part:rate"],"reason":"变慢率乘 43 200 s 得累计差，再乘光速得到等效测距误差。"}]}]},
+  {"id":"bank-15-collision","chapter":15,"title":"相向粒子合并后的不变质量","source":"《大学物理习题与拓展》作业答案（2024） · 第 15 章课件 · 幻灯片 17","stem":"在惯性系 S 中，两个静质量均为 m₀ 的粒子以相等速率 v 沿同一直线相向运动，碰撞后合成一个粒子。求合成粒子的静质量。","parts":[{"key":"rest","needs":[],"stem":"根据相向等速，判断合成粒子在 S 中的速度及其总能量。","options":[],"answer":"合成粒子静止，总能量为 2γm₀c²。","explanation":"初始两粒子的动量方向相反、大小相等，合成粒子动量为零。若无能量辐射离开系统，其能量等于两粒子能量之和。","yieldBullet":{"title":"合成粒子的能量与动量","principle":"p合 = 0，E合 = 2γm₀c²。","conditions":"两入射粒子质量和速率相同，碰撞只产生一个合成粒子。"},"breakpoints":[{"target":"相向等速","bulletIds":["physics-15-energy"],"reason":""}]},{"key":"mass","needs":["rest"],"stem":"用静止粒子的能量关系求合成粒子的静质量。","options":[],"answer":"M₀ = 2γm₀ = 2m₀/√(1−v²/c²)。","explanation":"合成粒子在 S 中静止，故 E合=M₀c²。初态动能可转化为合成系统内能而增加静质量。","breakpoints":[{"target":"静止粒子的能量关系","bulletIds":["part:rest"],"reason":"合成粒子在 S 中静止，故 E合=M₀c²。初态动能可转化为合成系统内能而增加静质量。"}]}]},
+  {"id":"bank-15-magnetic-radius","chapter":15,"title":"从相对论动能到磁场轨道半径","source":"《大学物理习题与拓展》作业答案（2024） · 第 15 章课件 · 幻灯片 20","stem":"某粒子静止能量 E₀，动能 K，电荷 q。它在匀强磁场 B 中、垂直磁场的平面内作圆周运动。证明其相对论动量表达式，再用该式求轨道半径。","parts":[{"key":"momentum","needs":[],"stem":"把总能量 E₀+K 代入能量与动量关系，求 p。","options":[],"answer":"p = √(2E₀K+K²)/c。","explanation":"E²=E₀²+p²c²。减去 E₀² 后得到 p²c²=(E₀+K)²−E₀²=2E₀K+K²。","yieldBullet":{"title":"动能决定相对论动量","principle":"p = √(2E₀K+K²)/c。","conditions":"E₀ 为粒子静止能量，K 为相对论动能。"},"breakpoints":[{"target":"能量与动量关系","bulletIds":["physics-15-energy"],"reason":""}]},{"key":"radius","needs":["momentum"],"stem":"利用圆周运动中动量方向的变化率，把相对论动量换成轨道半径。","options":[],"answer":"R = √(2E₀K+K²)/(|q|cB)。","explanation":"在均匀磁场中 v⊥B 时，动量大小恒定，|dp/dt|=pv/R=|q|vB，故 R=p/(|q|B)。","breakpoints":[{"target":"相对论动量","bulletIds":["part:momentum"],"reason":"在均匀磁场中 v⊥B 时，动量大小恒定，|dp/dt|=pv/R=|q|vB，故 R=p/(|q|B)。"}]}]},
+  {"id":"bank-15-electron-energy","chapter":15,"title":"高速电子的经典与相对论动能","source":"《大学物理习题与拓展》作业答案（2024） · 第 15 章课件 · 幻灯片 21","stem":"电子以 0.99c 运动，静质量约 9.11×10⁻³¹ kg。求总能量和经典动能与相对论动能之比。","parts":[{"key":"gamma","needs":[],"stem":"求电子的洛伦兹因子和总能量。","options":[],"answer":"γ≈7.09，E≈3.62 MeV。","explanation":"用 γ=1/√(1−0.99²)，E=γmₑc²；mₑc²≈0.511 MeV。","yieldBullet":{"title":"电子的总能量","principle":"γ≈7.09，E≈3.62 MeV。","conditions":"0.99c 为相对于题目测量系的速度。"},"breakpoints":[{"target":"洛伦兹因子","bulletIds":["physics-15-energy"],"reason":""}]},{"key":"ratio","needs":["gamma"],"stem":"从总能量扣除静能，再与经典动能作比较。","options":[],"answer":"K经典/K相对论≈0.0805。","explanation":"K相对论=(γ−1)mₑc²，K经典=½mₑv²，相除得 0.99²/[2(γ−1)]。","breakpoints":[{"target":"总能量","bulletIds":["part:gamma"],"reason":"K相对论=(γ−1)mₑc²，K经典=½mₑv²，相除得 0.99²/[2(γ−1)]。"}]}]},
+  {"id":"bank-15-escape","chapter":15,"title":"用逃逸速度估算黑洞半径","source":"《大学物理习题与拓展》作业答案（2024） · 第 15 章课件 · 幻灯片 22–24","stem":"用牛顿引力理论估算星体的逃逸速度达到光速时的临界半径与质量 M 的关系，万有引力常量为 G。","parts":[{"key":"escape","needs":[],"stem":"取无穷远处引力势能为零，求星体表面的临界逃逸速度。","options":[],"answer":"v逃 = √(2GM/R)。","explanation":"临界逃逸时到达无穷远处速度趋零。出发点机械能 ½mv²−GMm/R 等于零。","yieldBullet":{"title":"表面逃逸速度","principle":"v逃 = √(2GM/R)。","conditions":"牛顿引力模型，球对称星体，试验物体质量远小于 M。"},"breakpoints":[{"target":"临界逃逸速度","bulletIds":["physics-15-escape"],"reason":""}]},{"key":"radius","needs":["escape"],"stem":"令逃逸速度等于光速，求临界半径。","options":[],"answer":"R₀ = 2GM/c²。","explanation":"代入 v逃=c 得到估算式。这个牛顿模型只给出数量和形式，严格的事件视界由广义相对论描述。","breakpoints":[{"target":"逃逸速度","bulletIds":["part:escape"],"reason":"代入 v逃=c 得到估算式。这个牛顿模型只给出数量和形式，严格的事件视界由广义相对论描述。"}]}]},
+  {"id":"bank-16-coax-photoelectric","chapter":16,"title":"同轴钠棒与铝膜的光电平衡","source":"《大学物理习题与拓展》作业答案（2024） · 第 16 章课件 · 幻灯片 10–12","stem":"长 L=20 cm、半径 r₁=0.6 cm 的钠棒，与内半径 r₂=1.0 cm 的铝膜圆筒同轴，系统置于真空。钠和铝的红限波长分别为 5400 Å、2960 Å。用 3000 Å 单色光照射，忽略边缘效应，求平衡时钠棒电荷。","parts":[{"key":"voltage","needs":[],"stem":"判断哪种金属发射光电子，并求使最有能量电子也无法继续到达铝膜的电压差。","options":[],"answer":"只有钠发生单光子光电效应，V钠−V铝≈1.84 V。","explanation":"3000 Å 小于钠红限、超过铝红限。逸出钠电子的最大动能为 hc(1/λ−1/λ钠)，平衡时 eΔV 等于该能量。","yieldBullet":{"title":"平衡遏止电压","principle":"V钠−V铝≈1.84 V。","conditions":"单光子光电效应，铝不发射光电子，忽略外加电压和边缘效应。"},"breakpoints":[{"target":"光电子","bulletIds":["physics-16-photon"],"reason":""}]},{"key":"charge","needs":["voltage"],"stem":"由同轴导体的电场求电势差，用平衡遏止电压求钠棒电荷。","options":[],"answer":"Q≈+4.0×10⁻¹¹ C。","explanation":"柱形高斯面给 E(r)=Q/(2πε₀Lr)。沿径向积分得 ΔV=Q ln(r₂/r₁)/(2πε₀L)，代入 1.84 V。","breakpoints":[{"target":"平衡遏止电压","bulletIds":["part:voltage"],"reason":"柱形高斯面给 E(r)=Q/(2πε₀Lr)。沿径向积分得 ΔV=Q ln(r₂/r₁)/(2πε₀L)，代入 1.84 V。"}]}]},
+  {"id":"bank-16-compton","chapter":16,"title":"90° 康普顿散射与反冲电子","source":"《大学物理习题与拓展》作业答案（2024） · 第 16 章课件 · 幻灯片 13","stem":"用波长 0.100 nm 的光子做康普顿实验，电子初始静止。求光子散射角 90° 时的波长和反冲电子动能。取 h=6.63×10⁻³⁴ J·s，mₑ=9.11×10⁻³¹ kg。","parts":[{"key":"wavelength","needs":[],"stem":"用康普顿公式求波长增量和散射光子波长。","options":[],"answer":"Δλ≈0.00243 nm，λ′≈0.10243 nm。","explanation":"Δλ=h(1−cos φ)/(mₑc)。90° 时余弦为零，因此波长增量等于电子的康普顿波长。","yieldBullet":{"title":"90° 散射光子的波长","principle":"λ′≈0.10243 nm。","conditions":"初态电子自由且静止，散射角是入射与散射光子的方向夹角。"},"breakpoints":[{"target":"康普顿公式","bulletIds":["physics-16-compton"],"reason":""}]},{"key":"kinetic","needs":["wavelength"],"stem":"用散射光子的波长与散射前的光子能量比较，求电子动能。","options":[],"answer":"K≈4.71×10⁻¹⁷ J≈294 eV。","explanation":"能量守恒给出 K=hc(1/λ₀−1/λ′)。电子静能在等式两边抵消。","breakpoints":[{"target":"散射光子的波长","bulletIds":["part:wavelength"],"reason":"能量守恒给出 K=hc(1/λ₀−1/λ′)。电子静能在等式两边抵消。"}]}]},
+  {"id":"bank-16-hydrogen-absorption","chapter":16,"title":"基态氢吸收光子后的跃迁","source":"《大学物理习题与拓展》作业答案（2024） · 第 16 章课件 · 幻灯片 24–25","stem":"基态氢原子吸收 12.75 eV 的光子。求激发后的能级，并列出大量此类氢原子向低能级跃迁时可能出现的谱线。可用 nᵢ→n_f 表示能级图中的箭头。","parts":[{"key":"level","needs":[],"stem":"用吸收能量确定激发态的主量子数。","options":[],"answer":"n=4。","explanation":"E₁=−13.6 eV，吸收后的能量为 −13.6+12.75=−0.85 eV。与 Eₙ=−13.6/n² eV 对比得到 n=4。","yieldBullet":{"title":"吸收后的最高主量子数","principle":"n=4。","conditions":"基态起始；在玻尔能级近似中忽略精细结构。"},"breakpoints":[{"target":"吸收能量","bulletIds":["physics-16-matter"],"reason":""}]},{"key":"lines","needs":["level"],"stem":"由最高主量子数确定所有向低能级的跃迁箭头。","options":[],"answer":"4→3、4→2、4→1、3→2、3→1、2→1，共 6 条。","explanation":"大量原子可从同一激发态经过不同级联，允许的向下跃迁为从 1 至 4 中任取两个不同的 n，由高向低。","breakpoints":[{"target":"最高主量子数","bulletIds":["part:level"],"reason":"大量原子可从同一激发态经过不同级联，允许的向下跃迁为从 1 至 4 中任取两个不同的 n，由高向低。"}]}]},
+  {"id":"bank-16-balmer-434","chapter":16,"title":"从 434 nm 巴耳末谱线识别跃迁","source":"《大学物理习题与拓展》作业答案（2024） · 第 16 章课件 · 幻灯片 26–27","stem":"氢原子巴耳末线系有一条波长 434 nm 的谱线。求对应光子能量、跃迁的两个主量子数，并计算最高能级为 E₅ 的大量氢原子可发射的线系和谱线数。","parts":[{"key":"energy","needs":[],"stem":"将 434 nm 换算成光子能量。","options":[],"answer":"约 2.86 eV。","explanation":"用 Eγ=hc/λ，并以 1 eV≈1.602×10⁻¹⁹ J 换算。","yieldBullet":{"title":"434 nm 光子的能量","principle":"Eγ≈2.86 eV。","conditions":"真空波长 434 nm。"},"breakpoints":[{"target":"光子能量","bulletIds":["physics-16-photon"],"reason":""}]},{"key":"levels","needs":["energy"],"stem":"用光子能量和巴耳末系的终态条件反推初态。","options":[],"answer":"n=5，末态 n_f=2。","explanation":"巴耳末系的末态为 n_f=2。Eₙ=E₂+Eγ≈−3.40+2.86=−0.54 eV，由玻尔能级反推 n=5。","yieldBullet":{"title":"巴耳末谱线对应的能级范围","principle":"最高主量子数为 5，给出的跃迁为 5→2。","conditions":"巴耳末系向 n=2 跃迁。"},"breakpoints":[{"target":"光子能量","bulletIds":["part:energy"],"reason":"巴耳末系的末态为 n_f=2。Eₙ=E₂+Eγ≈−3.40+2.86=−0.54 eV，由玻尔能级反推 n=5。"}]},{"key":"count","needs":["levels"],"stem":"对最高主量子数不超过 5 的向下跃迁，按终态分组统计。","options":[],"answer":"四个线系、十条谱线。","explanation":"终态可为 1、2、3、4，对应 4、3、2、1 条谱线，合计 10 条。","breakpoints":[{"target":"最高主量子数","bulletIds":["part:levels"],"reason":"终态可为 1、2、3、4，对应 4、3、2、1 条谱线，合计 10 条。"}]}]},
+  {"id":"bank-16-electron-diffraction","chapter":16,"title":"电子单缝衍射中央亮纹宽度","source":"《大学物理习题与拓展》作业答案（2024） · 第 16 章课件 · 幻灯片 28","stem":"一束动量为 p 的电子垂直通过宽度 a 的狭缝，屏距为 R。求屏上中央亮纹宽度，取远场小角近似。","parts":[{"key":"angle","needs":[],"stem":"用德布罗意关系与一级暗纹条件，确定中央亮纹一侧的暗纹角。","options":[],"answer":"sin θ₁=h/(ap)。","explanation":"电子波长 λ=h/p；单缝一级暗纹满足 a sin θ₁=λ。","yieldBullet":{"title":"一级暗纹的侧向角","principle":"sin θ₁=h/(ap)。","conditions":"一级暗纹存在，单缝远场衍射。"},"breakpoints":[{"target":"德布罗意关系","bulletIds":["physics-16-diffraction"],"reason":""}]},{"key":"width","needs":["angle"],"stem":"由两侧一级暗纹的投影距离求中央亮纹宽度。","options":[],"answer":"d≈2Rh/(ap)。","explanation":"亮纹两边的一级暗纹距中心各为 R tan θ₁。小角度下 tan θ₁≈sin θ₁，得到近似式。","breakpoints":[{"target":"两侧一级暗纹","bulletIds":["part:angle"],"reason":"亮纹两边的一级暗纹距中心各为 R tan θ₁。小角度下 tan θ₁≈sin θ₁，得到近似式。"}]}]},
+  {"id":"bank-16-alpha-wavelength","chapter":16,"title":"磁场中 α 粒子的德布罗意波长","source":"《大学物理习题与拓展》作业答案（2024） · 第 16 章课件 · 幻灯片 30","stem":"电荷为 2e 的 α 粒子在匀强磁场 B 中作半径 R 的圆周运动。求其德布罗意波长。","parts":[{"key":"momentum","needs":[],"stem":"从洛伦兹力改变动量方向推出 α 粒子的动量大小。","options":[],"answer":"p=2eBR。","explanation":"圆周运动中 v 垂直于 B，有 2evB=pv/R。","yieldBullet":{"title":"磁场轨道动量","principle":"p=2eBR。","conditions":"α 粒子速度垂直于匀强磁场，轨道半径为 R。"},"breakpoints":[{"target":"洛伦兹力","bulletIds":["physics-13-force"],"reason":""}]},{"key":"lambda","needs":["momentum"],"stem":"将轨道动量代入德布罗意关系。","options":[],"answer":"λ=h/(2eBR)。","explanation":"由 λ=h/p 直接代入。","breakpoints":[{"target":"轨道动量","bulletIds":["part:momentum"],"reason":"由 λ=h/p 直接代入。"}]}]},
+  {"id":"bank-16-electron-photon","chapter":16,"title":"等波长电子与光子的动量和能量","source":"《大学物理习题与拓展》作业答案（2024） · 第 16 章课件 · 幻灯片 36","stem":"某电子与光子的德布罗意波长和光波长相同，均为 λ。比较两者动量大小和总能量。","parts":[{"key":"momentum","needs":[],"stem":"分别写出电子与光子的波长和动量关系，判断动量大小。","options":[],"answer":"二者动量大小相同，均为 h/λ。","explanation":"电子用德布罗意波长，光子用 p=hν/c=h/λ。","yieldBullet":{"title":"共同的动量大小","principle":"pₑ=pγ=h/λ。","conditions":"比较的是动量大小，方向无须相同。"},"breakpoints":[{"target":"波长和动量关系","bulletIds":["physics-16-matter"],"reason":""}]},{"key":"energy","needs":["momentum"],"stem":"用共同的动量大小和相对论能量关系比较总能量。","options":[],"answer":"电子总能量 √[(pc)²+(mₑc²)²]，大于光子能量 pc。","explanation":"光子静质量为零，电子有非零静质量。同一个 p 下，由能量动量关系直接比较。","breakpoints":[{"target":"共同的动量大小","bulletIds":["part:momentum"],"reason":"光子静质量为零，电子有非零静质量。同一个 p 下，由能量动量关系直接比较。"}]}]},
+  {"id":"bank-16-well","chapter":16,"title":"一维无限深势阱左四分之一区间的概率","source":"《大学物理习题与拓展》作业答案（2024） · 第 16 章课件 · 幻灯片 37","stem":"粒子在 0\u003cx\u003ca 的一维无限深势阱内处于 n=1 态，阱内归一化波函数 ψ₁(x)=√(2/a) sin(πx/a)，阱外为零。求它在 0 到 a/4 之间出现的概率。","parts":[{"key":"density","needs":[],"stem":"从给出的归一化波函数写出概率密度。","options":[],"answer":"ρ(x)= (2/a) sin²(πx/a)，在阱外为零。","explanation":"位置概率密度是 |ψ₁(x)|²，在区间上积分得到概率。","yieldBullet":{"title":"基态位置概率密度","principle":"ρ(x)=(2/a)sin²(πx/a)。","conditions":"0\u003cx\u003ca，粒子处于一维无限深势阱的 n=1 定态。"},"breakpoints":[{"target":"归一化波函数","bulletIds":["physics-16-probability"],"reason":""}]},{"key":"probability","needs":["density"],"stem":"将概率密度在题给区间上积分。","options":[],"answer":"P=1/4−1/(2π)≈0.0908。","explanation":"把 sin²θ 改写为 (1−cos 2θ)/2，积分得到 x/a−sin(2πx/a)/(2π)，代入 0 与 a/4。","breakpoints":[{"target":"概率密度","bulletIds":["part:density"],"reason":"把 sin²θ 改写为 (1−cos 2θ)/2，积分得到 x/a−sin(2πx/a)/(2π)，代入 0 与 a/4。"}]}]}
+];
+sampleQuestions.forEach(question => { question.chapter = 11; });
+slabQuestion.chapter = 11;
+sampleQuestions.push(slabQuestion,...physicsBank);
+const icons = {
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8m-9 4h4"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',review:'<path d="M9 4h10v16H5V4h4m0-2h6v5H9zM8 11h8m-8 4h6"/>',
+  upload:'<path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"/>', bolt:'<path d="m13 2-9 12h7l-1 8 10-12h-8z"/>',
+  left:'<path d="m14 5-7 7 7 7"/>',right:'<path d="m10 5 7 7-7 7"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>'
+};
+const icon = name => '<span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24">' + icons[name] + '</svg></span>';
+document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+const $ = selector => document.querySelector(selector);
+const html = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+const storageKey = 'study-trial-v1';
+const defaults = { materials: sampleMaterials, bullets: sampleBullets, questions: sampleQuestions, collected: [], records: {}, questionId: sampleQuestions[0].id, materialId: sampleMaterials[0].id };
+let state = structuredClone(defaults);
+try {
+  const previous = JSON.parse(localStorage.getItem(storageKey));
+  if (previous && Array.isArray(previous.questions)) {
+    state = previous;
+    const existing = new Map(state.questions.map(q => [q.id,q]));
+    for (const question of sampleQuestions) {
+      if (existing.has(question.id)) existing.get(question.id).chapter ??= question.chapter;
+      else state.questions.push(structuredClone(question));
+    }
+    const existingMaterials = new Set(state.materials.map(item => item.id));
+    const existingBullets = new Set(state.bullets.map(item => item.id));
+    state.materials.push(...structuredClone(sampleMaterials.filter(item => !existingMaterials.has(item.id))));
+    state.bullets.push(...structuredClone(sampleBullets.filter(item => !existingBullets.has(item.id))));
+  }
+} catch {
+  $('#storage-state').textContent = '临时会话';
+}
+let view = 'practice';
+let toastTimer;
+const workspace = $('#workspace');
+const dialog = $('#dialog');
+const uid = prefix => prefix + '-' + (crypto.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2));
+const collected = () => state.bullets.filter(bullet => state.collected.includes(bullet.id));
+const current = () => state.questions.find(q => q.id === state.questionId) ?? state.questions[0];
+const chapterKey = question => String(question.chapter ?? 'custom');
+const chapterTitle = key => physicsChapters[key] ? '第 ' + key + ' 章 · ' + physicsChapters[key] : '我的题库';
+const chapterQuestions = question => state.questions.filter(item => chapterKey(item) === chapterKey(question));
+const partId = (q,key) => q.id + ':part:' + key;
+function activeQuestion() {
+  const q = current();
+  if (!q.parts) return q;
+  const part = q.parts.find(item => item.key === record(q).activePart) ?? q.parts[0];
+  return {...part,id:partId(q,part.key),parent:q};
+}
+function record(question) {
+  return state.records[question.id] ??= { mode: 'normal', normal: { selected: [], text: '', result: null }, trial: { kind: 'active', target: '', bulletId: '', reason: '', conditions: '', attempts: [], revealed: false } };
+}
+function dependencyState(q, part) {
+  const missing = [];
+  const versions = Object.create(null);
+  for (const key of part.needs) {
+    const source = q.parts.find(item => item.key === key);
+    const saved = state.records[partId(q,key)];
+    if (!saved?.output || isStale(q,source,saved)) missing.push(source);
+    else versions[key] = saved.output.version;
+  }
+  return {missing,stamp:JSON.stringify(versions)};
+}
+function isStale(q,part,saved) {
+  if (!saved || saved.dependencyStamp == null) return false;
+  const {missing,stamp} = dependencyState(q,part);
+  return !!missing.length || stamp !== saved.dependencyStamp;
+}
+function isComplete(q) {
+  if (!q.parts) {
+    const saved = state.records[q.id];
+    return saved?.normal.result || saved?.trial.attempts.some(attempt => attempt.outcome !== 'miss');
+  }
+  return q.parts.every(part => {
+    const saved = state.records[partId(q,part.key)];
+    return (saved?.completed || saved?.output) && !isStale(q,part,saved);
+  });
+}
+function temporaryBullets() {
+  const q = current();
+  const part = activeQuestion();
+  if (!part.parent) return [];
+  return q.parts.filter(item => part.needs.includes(item.key)).flatMap(item => {
+    const saved = state.records[partId(q,item.key)];
+    if (!saved?.output || isStale(q,item,saved)) return [];
+    return [{...item.yieldBullet,...saved.output,id:'part:' + item.key}];
+  });
+}
+const arsenalForCurrent = () => [...collected(),...temporaryBullets()];
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); }
+  catch {
+    $('#storage-state').textContent = '临时会话';
+    notify('浏览器暂时无法保存进度。本次打开期间仍可继续使用。', true);
+  }
+}
+function notify(message, error = false) {
+  const status = $('#status');
+  status.classList.toggle('error', error);
+  status.textContent = message;
+  status.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { status.hidden = true; }, error ? 7200 : 3400);
+}
+function go(next) {
+  view = next;
+  render();
+}
+function number(n) { return String(n).padStart(2, '0'); }
+function reviewed(record) { return Boolean(record && (record.normal.result || record.trial.attempts.length || record.trial.revealed)); }
+function progress() {
+  const done = state.questions.filter(isComplete).length;
+  $('#material-count').textContent = number(state.materials.length);
+  $('#bullet-count').textContent = number(state.collected.length);
+  $('#question-count').textContent = number(state.questions.length);
+  $('#progress-label').textContent = done + ' / ' + state.questions.length;
+  $('#progress').max = state.questions.length || 1;
+  $('#progress').value = done;
+}
+function banner(title, label, subtitle) {
+  return '<header class="banner"><canvas class="field-art" width="520" height="200" aria-hidden="true"></canvas><span class="eyebrow">' + html(label) + '</span><h1>' + html(title) + '</h1><p>' + html(subtitle) + '</p></header>';
+}
+function drawField() {
+  const c = $('.field-art');
+  const ctx = c.getContext('2d');
+  if (!ctx) return;
+  const charges = [{ x:245,y:102,q:1 },{ x:412,y:102,q:-1 }];
+  ctx.fillStyle = '#7a987a55';
+  for (let x = 5; x < c.width; x += 13) {
+    for (let y = 5; y < c.height; y += 13) ctx.fillRect(x, y, 1, 1);
+  }
+  const intensity = ctx.createLinearGradient(35,0,520,0);
+  intensity.addColorStop(0,'#52654d10');
+  intensity.addColorStop(.44,'#a9dc65ac');
+  intensity.addColorStop(1,'#caec79a3');
+  ctx.strokeStyle = intensity;
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 24; i++) {
+    const theta = i / 24 * Math.PI * 2;
+    let x = charges[0].x + 10 * Math.cos(theta);
+    let y = charges[0].y + 10 * Math.sin(theta);
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    for (let step = 0; step < 330; step++) {
+      let fx = 0, fy = 0;
+      for (const charge of charges) {
+        const dx = x - charge.x, dy = y - charge.y;
+        const r = Math.max(4,Math.hypot(dx,dy));
+        fx += charge.q * dx / (r*r*r);
+        fy += charge.q * dy / (r*r*r);
+      }
+      const length = Math.hypot(fx,fy);
+      if (length < 1e-9 || x < 0 || x > 520 || y < 0 || y > 200 || Math.hypot(x-charges[1].x,y-charges[1].y) < 8) break;
+      x += 2 * fx / length;
+      y += 2 * fy / length;
+      ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  for (const {x,y,q} of charges) {
+    ctx.fillStyle = '#dfff67';
+    ctx.beginPath();
+    ctx.arc(x,y,5,0,Math.PI*2);
+    ctx.fill();
+    ctx.font = '16px Consolas';
+    ctx.fillText(q > 0 ? '+' : '−',x+10,y-12);
+  }
+}
+function render() {
+  if (pdfUrl) {
+    URL.revokeObjectURL(pdfUrl);
+    pdfUrl = undefined;
+  }
+  document.querySelectorAll('[data-view]').forEach(btn => btn.setAttribute('aria-current', String(view === btn.dataset.view)));
+  progress();
+  const screens = { practice: renderPractice, study: renderStudy, bullet: renderBullets, review: renderReview };
+  screens[view]();
+  drawField();
+}
+function jump(questionId) {
+  const question = state.questions.find(item => item.id === questionId);
+  if (!question) return;
+  state.questionId = question.id;
+  (state.chapterQuestionIds ??= {})[chapterKey(question)] = question.id;
+  save();
+  go('practice');
+}
+function questionLabel(q) {
+  const stem = q.title || q.stem.replace(/\s+/g,' ');
+  return stem.length > 27 ? stem.slice(0,26) + '…' : stem;
+}
+function caseList(q) {
+  const questions = chapterQuestions(q);
+  const chapters = [...new Set(state.questions.map(chapterKey))].sort((a,b) => a.localeCompare(b,'zh-CN',{numeric:true}));
+  const options = chapters.map(key => {
+    const count = state.questions.filter(item => chapterKey(item) === key).length;
+    return '<option value="' + html(key) + '" ' + (key === chapterKey(q) ? 'selected' : '') + '>' + html(chapterTitle(key)) + '（' + count + '）</option>';
+  }).join('');
+  return '<aside class="case-panel"><h2>题目列表</h2><select id="chapter-filter" class="case-filter" aria-label="复习章节">' + options + '</select><ol class="case-list">' + questions.map((item,i) => {
+    const r = state.records[item.id];
+    const trial = r?.trial?.attempts.at(-1);
+    const complete = isComplete(item);
+    const label = complete ? '已作答' : item.parts ? item.parts.length + ' 步' : trial ? '论破待复盘' : item.id === q.id ? '进行中' : '待作答';
+    return '<li><button class="case" data-question="' + html(item.id) + '" aria-current="' + (item.id === q.id) + '"><span class="case-num">' + number(i+1) + '</span><span><span class="case-label">' + html(questionLabel(item)) + '</span><span class="case-state">' + label + '</span></span></button></li>';
+  }).join('') + '</ol><div class="case-stats"><span>本章 ' + questions.filter(isComplete).length + ' / ' + questions.length + ' 题</span><button class="btn ghost" data-action="import">导入题库</button></div></aside>';
+}
+function renderPractice() {
+  const parent = current();
+  const q = activeQuestion();
+  const r = record(q);
+  const questions = chapterQuestions(parent);
+  const i = questions.indexOf(parent);
+  const blocked = q.parent && dependencyState(parent,q).missing.length;
+  workspace.innerHTML = banner('学级裁判', '解题工作台', '从题干找到切入点，用知识点推进解题。') +
+    '<div class="workspace"><section class="work-area"><div class="work-heading"><h2><small>' + html(chapterTitle(chapterKey(parent))) + '</small>第 ' + number(i+1) + ' 题' + (parent.title ? ' · ' + html(parent.title) : '') + '</h2>' +
+    '<div class="segment" role="group" aria-label="本题模式"><button data-mode="normal" aria-pressed="' + (r.mode === 'normal') + '">常规作答</button><button data-mode="trial" aria-pressed="' + (r.mode === 'trial') + '">' + icon('bolt') + '论破</button></div></div>' +
+    '<article class="sheet">' + (q.parent ? partHeader(parent,q) : '') +
+    '<h3 class="stem" id="question-stem">' + html(q.stem) + '</h3>' +
+    (!q.parent && q.source ? '<small class="muted part-source">' + html(q.source) + '</small>' : '') +
+    (q.parent ? partStatus(parent,q,r) : '') +
+    (blocked ? '' : (r.mode === 'normal' ? normalPanel(q,r.normal) : trialPanel(q,r.trial)) + (q.parent ? outputPanel(q,r) : '')) + '</article>' +
+    '<div class="actions"><button class="btn outline" data-question="' + html(questions[i-1]?.id ?? '') + '" ' + (!i?'disabled':'') + '>' + icon('left') + '上一题</button><button class="btn outline" data-question="' + html(questions[i+1]?.id ?? '') + '" ' + (!questions[i+1]?'disabled':'') + '>下一题' + icon('right') + '</button><button class="btn ghost spacer" data-action="mapping">编辑论破规则</button></div></section>' +
+    caseList(parent) + '</div>';
+}
+function slabFigure() {
+  return '<svg class="slab-figure" viewBox="0 0 450 124" role="img" aria-label="平板在 x 等于 0 与 b 之间，P1 在左侧，P 在板内，P2 在右侧"><path fill="#e7f0cf" stroke="#637956" d="M143 13h154v84H143z"/><path stroke="currentColor" fill="none" stroke-width="1.5" d="M26 62h390m-8-4 8 4-8 4"/><path stroke="#637956" stroke-width="1.4" d="M143 57v13m154-13v13"/><g fill="currentColor"><circle cx="83" cy="62" r="3"/><circle cx="222" cy="62" r="3"/><circle cx="356" cy="62" r="3"/></g><g fill="currentColor" font-size="14" text-anchor="middle"><text x="222" y="39">ρ(x) = kx</text><text x="83" y="87">P₁</text><text x="143" y="87">0</text><text x="222" y="87">P</text><text x="297" y="87">b</text><text x="356" y="87">P₂</text><text x="414" y="87">+x</text></g></svg>';
+}
+function partHeader(parent,q) {
+  return '<p class="doc">' + html(parent.stem) + '</p>' + (parent.id === slabQuestion.id ? slabFigure() : '') +
+    (parent.source ? '<small class="muted part-source">' + html(parent.source) + '</small>' : '') +
+    '<nav class="part-list" aria-label="推导步骤">' + parent.parts.map((part,i) => {
+      const saved = state.records[partId(parent,part.key)];
+      const status = isStale(parent,part,saved) ? ' · 待复核' : saved?.output?.origin === 'reference' ? ' · 已查参考' : saved?.output || saved?.completed ? ' · 已作答' : '';
+      return '<button class="btn outline" data-part="' + html(part.key) + '" aria-current="' + (part.key === q.key) + '">' + html(part.title ?? ('第 ' + (i+1) + ' 步')) + status + '</button>';
+    }).join('') + '</nav>';
+}
+function partStatus(parent,q,r) {
+  const {missing} = dependencyState(parent,q);
+  const stale = isStale(parent,q,r);
+  return (stale ? '<p class="notice error">上游言弹已更新或待复核。原作答仍保留，请按当前结论重审本问。</p>' : '') +
+    (missing.length ? '<div class="notice"><strong>需要前置言弹</strong><div class="actions">' +
+      missing.map(part => '<button class="btn outline" data-part="' + html(part.key) + '">前往第 ' + (parent.parts.indexOf(part)+1) + ' 步</button>').join('') + '</div></div>' :
+      temporaryBullets().map(b => '<div class="temp-evidence"><p><strong>本题言弹 · ' + html(b.title) + '</strong>　<span class="muted">' + (b.origin === 'reference'?'参考结论':'自行整理') +
+        '</span></p><p>' + html(b.principle) + '</p>' + (b.conditions ? '<p class="muted">' + html(b.conditions) + '</p>' : '') + '</div>').join(''));
+}
+function outputPanel(q,r) {
+  const b = q.yieldBullet;
+  if (!b) return isStale(q.parent,q,r) ? '<div class="actions"><button class="btn outline" data-action="confirm-part">确认本问已复核</button></div>' : '';
+  const allowed = r.completed && !isStale(q.parent,q,r);
+  return '<div class="sub-section"><h3>本问产出 · ' + html(b.title) + '</h3>' +
+    (r.output ? '<div class="temp-evidence"><p><strong>' + (r.output.origin === 'reference'?'参考结论':'自行整理') + '</strong></p><p>' + html(r.output.principle) +
+      '</p><p class="muted">' + html(r.output.conditions) + '</p></div>' : '') +
+    (allowed || r.output ? '<form id="output-form"><label class="field">我的中间结论<textarea name="principle" required>' + html(r.output?.origin === 'own' ? r.output.principle : '') +
+      '</textarea></label><label class="field">适用条件<input name="conditions" value="' + html(r.output?.origin === 'own' ? r.output.conditions : b.conditions) +
+      '"></label><div class="actions"><button class="btn primary">保存为临时言弹</button></div></form>' : '') +
+    '<div class="actions"><button class="btn ghost" data-action="reference-output">采用参考结论继续</button></div></div>';
+}
+function saveOutput(q,r,origin,principle,conditions) {
+  const {missing,stamp} = dependencyState(q.parent,q);
+  if (missing.length) return;
+  const previous = r.output;
+  const unchanged = !isStale(q.parent,q,r) && previous?.origin === origin && previous.principle === principle && previous.conditions === conditions;
+  r.output = {origin,principle,conditions,version:unchanged ? previous.version : uid('result')};
+  r.dependencyStamp = stamp;
+  save();
+  render();
+}
+function finishPart(q) {
+  if (!q.parent) return;
+  const r = record(q);
+  const stamp = dependencyState(q.parent,q).stamp;
+  if (r.output && isStale(q.parent,q,r)) {
+    r.output = undefined;
+  }
+  r.completed = true;
+  r.dependencyStamp = stamp;
+}
+function answerText(q) {
+  return q.options.length ? q.answer.map(i => String.fromCharCode(65+i) + '．' + q.options[i]).join('　') : q.answer;
+}
+function reference(q) {
+  return '<p class="answer-line">参考答案 · ' + html(answerText(q)) + '</p>' +
+    (q.explanation ? '<p>' + html(q.explanation) + '</p>' : '');
+}
+function normalPanel(q,normal) {
+  const result = normal.result;
+  const choice = q.options.length > 0;
+  const options = q.options.map((option,i) => {
+    let style = '';
+    const selected = normal.selected.includes(i);
+    if (result && q.answer.includes(i)) style = ' correct';
+    else if (result && selected) style = ' wrong';
+    return '<button class="option' + style + '" data-option="' + i + '" aria-pressed="' + selected + '" ' + (result?'disabled':'') + '><span class="letter">' + String.fromCharCode(65+i) + '</span><span>' + html(option) + '</span></button>';
+  }).join('');
+  const resultLine = result ? ({
+    correct:'回答正确', wrong:'回答有误', self:'已记录作答，请对照参考答案。'
+  })[result] : '';
+  return (choice ? '<div class="stack" aria-label="' + (q.answer.length > 1 ? '多选题' : '单选题') + '">' + options + '</div>' :
+    '<label class="field">我的解答<textarea id="normal-text" ' + (result?'readonly':'') + '>' + html(normal.text) + '</textarea></label>') +
+    (result ? '<div class="notice' + (result === 'wrong'?' error':'') + '" role="status"><p><strong>' + resultLine + '</strong></p>' + reference(q) + '</div>' : '') +
+    '<div class="actions"><button class="btn primary" data-action="' + (result?'reset-normal':'submit-normal') + '">' + (result?'重新作答':'提交答案') + '</button></div>';
+}
+function trialPanel(q,t) {
+  const arsenal = arsenalForCurrent();
+  const attempt = t.attempts.at(-1);
+  const currentAttempt = attempt && ['kind','target','bulletId','reason','conditions'].every(field => attempt[field] === t[field]) ? attempt : null;
+  const claims = t.kind === 'cross' && q.claim;
+  const text = claims ? q.claim : q.stem;
+  const hits = (q.breakpoints ?? []).filter(point => text.includes(point.target));
+  const clues = [...new Set(text.match(/[^，。！？；,!?;\n]+/g)?.map(s => s.trim()).filter(s => s.length > 1) ?? [])];
+  const feedback = currentAttempt && {
+    hit: '切入点与言弹匹配。请对照参考推理核对你的理由和适用条件。',
+    miss: '这组切入点与言弹未匹配。可以换个条件或言弹再试。',
+    self: '已保存推理，请自行对照参考答案与适用条件。'
+  }[currentAttempt.outcome];
+  const canSeeReference = t.revealed || currentAttempt?.outcome === 'hit' || currentAttempt?.outcome === 'self';
+  return '<div class="trial-form">' +
+    (q.claim ? '<div class="tabs-row"><div class="segment" role="group" aria-label="论破形式"><button data-kind="active" aria-pressed="' + (t.kind === 'active') + '">主动找切入点</button><button data-kind="cross" aria-pressed="' + (t.kind === 'cross') + '">交叉质询</button></div></div>' : '') +
+    '<div class="step-title">1．选中关键条件</div>' + (claims ? '<p class="claim" id="claim-text">' + html(q.claim) + '</p>' : '') +
+    '<div class="clue-picks">' + clues.map(clue => '<button data-clue="' + html(clue) + '" aria-pressed="' + (t.target === clue) + '">' + html(clue) + '</button>').join('') + '</div>' +
+    '<label class="field">我的切入点<input id="trial-target" value="' + html(t.target) + '" placeholder="从题干摘录，或写下你发现的条件"></label>' +
+    '<button class="btn ghost" data-action="use-selection">使用选中的原文</button>' +
+    '<div class="step-title">2．选择言弹</div>' +
+    (arsenal.length ? '<div class="stack" aria-label="可用言弹">' + arsenal.map((b,i) => '<button class="option" data-fire-bullet="' + html(b.id) + '" aria-pressed="' + (t.bulletId === b.id) + '"><span class="letter">' + number(i+1) + '</span><span>' + html(b.title) + (b.origin ? '<small>本题言弹 · ' + (b.origin === 'reference'?'参考结论':'自行整理') + '</small>' : '') + (t.bulletId === b.id ? '<small>' + html(b.principle) + '</small>' : '') + '</span></button>').join('') + '</div>' :
+      '<p class="hint">言弹库为空。</p>') +
+    (q.parent?.id.startsWith('bank-') ? studyLinks(q) : '<button class="btn ghost" data-view="study">返回自由搜索</button>') +
+    '<div class="step-title">3．写下推理</div>' +
+    '<label class="field">为什么这颗言弹有效？<textarea id="trial-reason">' + html(t.reason) + '</textarea></label>' +
+    '<label class="field">它在本题的适用条件<input id="trial-conditions" value="' + html(t.conditions) + '"></label>' +
+    (feedback ? '<div class="notice' + (currentAttempt.outcome === 'miss'?' error':'') + '" role="status">' + feedback + '</div>' : '') +
+    '<div class="actions"><button class="btn primary" data-action="fire" ' + (!arsenal.length?'disabled':'') + '>' + icon('bolt') + '发射言弹</button><button class="btn ghost" data-action="reveal">查看复盘</button></div>' +
+    (!hits.length ? '<p class="hint">这题尚未配置自动匹配的切入点，可提交推理后自评。</p>' : '') +
+    (canSeeReference ? '<div class="sub-section"><h3>参考推理</h3><div class="notice">' + reference(q) +
+      (claims && q.evidence ? '<p>' + html(q.evidence) + '</p>' : '') +
+      (hits.length ? '<p>' + hits.map(hit => html(hit.target) + ' → ' + html(hit.bulletIds.map(id => [...state.bullets,...arsenal].find(b => b.id === id)?.title).filter(Boolean).join(' / ')) + (hit.reason ? '\n' + html(hit.reason) : '')).join('\n\n') + '</p>' : '') + '</div></div>' : '') +
+    '</div>';
+}
+function studyLinks(q) {
+  const main = 'm-physics-' + q.parent.chapter;
+  const known = state.bullets.filter(b => q.breakpoints?.some(point => point.bulletIds.includes(b.id)));
+  const materials = [...new Set([main,...known.map(b => b.materialId).filter(Boolean)])];
+  return '<div class="actions">' + materials.map(id => {
+    const material = state.materials.find(item => item.id === id);
+    return material ? '<button class="btn ghost" data-material="' + html(id) + '">' + html(id === main ? '查看本章资料' : material.title) + '</button>' : '';
+  }).join('') + '</div>';
+}
+function renderStudy() {
+  const material = state.materials.find(item => item.id === state.materialId) ?? state.materials[0];
+  const bullets = state.bullets.filter(b => b.materialId === material.id);
+  workspace.innerHTML = banner('自由搜索', '资料与证据', '阅读资料、记录疑问，把知识整理成言弹。') +
+    '<div class="section-head"><h2>学习资料</h2><button class="btn outline" data-action="import">' + icon('upload') + '导入资料</button></div>' +
+    '<div class="split"><aside class="list-pane" aria-label="资料列表">' + state.materials.map(item =>
+      '<button class="btn outline" data-material="' + html(item.id) + '" aria-current="' + (item.id === material.id) + '">' + html(item.title) + '</button>').join('') + '</aside>' +
+    '<section class="sheet"><div class="tabs-row"><h2>' + html(material.title) + '</h2><button class="btn primary" data-action="add-bullet" data-id="' + html(material.id) + '">编录言弹</button></div>' +
+    (material.pdf ? '<p class="hint doc" id="pdf-message">正在加载 PDF…</p><iframe id="pdf-reader" title="' + html(material.title) + '" class="doc-frame" hidden></iframe>' : '<p class="doc">' + html(material.body) + '</p>') +
+    '<div class="sub-section"><h3>从这份资料收集</h3>' + (bullets.length ? '<div class="bullet-grid">' + bullets.map(bulletCard).join('') + '</div>' : '<p class="hint">这份资料还没有言弹。</p>') + '</div>' +
+    '<div class="sub-section"><label class="field">我的调查问题与笔记<textarea id="material-notes" data-id="' + html(material.id) + '" placeholder="记下想追查的问题或公式推导">' + html(material.notes ?? '') + '</textarea></label></div></section></div>';
+  if (material.pdf) showPdf(material);
+}
+function bulletCard(b) {
+  const found = state.collected.includes(b.id);
+  return '<article class="sheet bullet"><span class="eyebrow">' + (found?'已收集':'待收集') + '</span><h3>' + html(b.title) + '</h3><dl><dt>核心论据</dt><dd>' + html(b.principle) + '</dd><dt>适用条件</dt><dd>' + html(b.conditions) + '</dd>' +
+    (b.pitfall ? '<dt>常见误区</dt><dd>' + html(b.pitfall) + '</dd>' : '') + '</dl>' +
+    '<div class="actions">' + (found ? '<button class="btn outline" data-action="edit-bullet" data-id="' + html(b.id) + '">编辑</button>' : '<button class="btn primary" data-action="collect" data-id="' + html(b.id) + '">收集言弹</button>') +
+    (found && view === 'bullet' && b.materialId ? '<button class="btn ghost" data-material="' + html(b.materialId) + '">查看资料</button>' : '') + '</div></article>';
+}
+function renderBullets() {
+  const bullets = collected();
+  workspace.innerHTML = banner('言弹档案', '知识点与适用条件', '把条件、公式和常见误区放在一起。') +
+    '<div class="section-head"><h2>已收集 ' + bullets.length + ' 颗</h2><div><button class="btn ghost" data-view="study">自由搜索</button> <button class="btn primary" data-action="add-bullet">编录言弹</button></div></div>' +
+    (bullets.length ? '<div class="bullet-grid">' + bullets.map(bulletCard).join('') + '</div>' : '<div class="notice">还没有收集言弹。可从自由搜索收集示例言弹，或编录自己的知识点。</div>');
+}
+function renderReview() {
+  const played = state.questions.filter(q => q.parts ?
+    q.parts.some(part => {
+      const saved = state.records[partId(q,part.key)];
+      return saved?.output || reviewed(saved);
+    }) : reviewed(state.records[q.id]));
+  workspace.innerHTML = banner('案件复盘', '作答与论破记录', '回看调用过的言弹、切入点和推理。') +
+    '<div class="section-head"><h2>作答记录</h2><button class="btn outline" data-view="practice">继续做题</button></div>' +
+    (played.length ? '<div class="review">' + played.map(q => {
+      if (q.parts) {
+        return '<details class="sheet"><summary>' + html(questionLabel(q)) + '</summary>' + q.parts.map((part,i) => {
+          const r = state.records[partId(q,part.key)];
+          if (!r?.output && !reviewed(r)) return '';
+          return '<div class="sub-section"><h3>' + html(part.title ?? ('第 ' + (i+1) + ' 步')) + (isStale(q,part,r) ? ' · 待复核' : '') + '</h3>' +
+            '<p class="muted">' + html(part.stem) + '</p>' +
+            (r.output ? '<div class="notice"><strong>' + (r.output.origin === 'reference' ? '采用参考结论' : '自行整理结论') +
+              '</strong><p>' + html(r.output.principle) + '</p><p>' + html(r.output.conditions) + '</p></div>' : '') +
+            reviewAnswer(part,r) + '</div>';
+        }).join('') + '<div class="actions"><button class="btn outline" data-question="' + html(q.id) + '">回到本题</button></div></details>';
+      }
+      return '<details class="sheet"><summary>' + html(questionLabel(q)) + '</summary>' + reviewAnswer(q,record(q)) +
+        '<div class="actions"><button class="btn outline" data-question="' + html(q.id) + '">回到本题</button></div></details>';
+    }).join('') + '</div>' : '<div class="notice">完成作答或提交论破后，记录会出现在这里。</div>');
+}
+function reviewAnswer(q,r) {
+      const {normal,trial} = r;
+      return (normal.result ? '<p class="doc">常规作答 · ' + html(normal.result === 'correct' ? '正确' : normal.result === 'wrong' ? '有误' : '自评') + '\n' +
+          html(q.options.length ? normal.selected.map(i => q.options[i]).join(' / ') : normal.text) + '</p>' : '') +
+        trial.attempts.map(attempt => '<div class="notice' + (attempt.outcome === 'miss'?' error':'') + '"><strong>' +
+          (attempt.kind === 'cross'?'交叉质询':'主动找切入点') + ' · ' + ({hit:'匹配',miss:'未匹配',self:'自评'})[attempt.outcome] + '</strong><p>切入点 · ' + html(attempt.target) +
+          '\n言弹 · ' + html(attempt.bulletTitle ?? state.bullets.find(b => b.id === attempt.bulletId)?.title) + '\n推理 · ' + html(attempt.reason) + '\n适用条件 · ' + html(attempt.conditions) + '</p></div>').join('') +
+        '<div class="notice">' + reference(q) + '</div>';
+}
+function openDialog(title, content) {
+  dialog.innerHTML = '<div class="dialog-head"><h2 id="dialog-title">' + html(title) + '</h2><button class="btn outline square" data-action="close" aria-label="关闭">' + icon('close') + '</button></div>' + content;
+  if (!dialog.open) dialog.showModal();
+}
+function showImport() {
+  openDialog('导入资料与题库',
+    '<div class="import-block"><h3>学习资料</h3><p class="hint">PDF、TXT、Markdown。可导入多个文件，或直接粘贴文本。</p><label class="field">选择资料文件<input id="material-files" type="file" multiple accept=".pdf,.txt,.md,.markdown"></label><label class="field">粘贴资料<textarea id="material-paste" placeholder="第一行可写资料标题"></textarea></label><button class="btn primary" data-action="import-materials">导入资料</button></div>' +
+    '<div class="import-block"><h3>题库</h3><p class="hint">支持 JSON、CSV、编号 TXT 或 Markdown。分问题使用 JSON。</p><label class="field">选择题库文件<input id="question-files" type="file" multiple accept=".json,.csv,.txt,.md,.markdown"></label><div class="actions"><button class="btn primary" data-action="import-questions">导入题库</button><button class="btn ghost" data-action="template">下载 JSON 模板</button><button class="btn ghost" data-action="part-template">下载分问题模板</button></div></div>' +
+    '<p id="import-feedback" class="hint" role="status" hidden></p>');
+}
+function download(data, name) {
+  const url = URL.createObjectURL(data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function questionTemplate() {
+  const sample = [{题干:'在真空中，到一个孤立点电荷的距离从 r 变为 2r。此处场强变为原来的多少倍？',选项:['1/4','1/2','1','2'],答案:'A',解析:'孤立点电荷在真空中产生的电场强度与距离平方成反比。',论点:'距离翻倍，所以场强减半。',依据:'点电荷电场公式 E = k|Q|/r²。'}];
+  download(new Blob([JSON.stringify(sample,null,2)],{type:'application/json;charset=utf-8'}),'题库模板.json');
+}
+function partTemplate() {
+  const {title,source,stem,parts} = slabQuestion;
+  const sample = [{title,source,stem,parts:parts.map(({key,needs,stem,answer,explanation,claim,yieldBullet}) => ({
+    key,needs,stem,answer,explanation,claim,...(yieldBullet ? {output:yieldBullet} : {})
+  }))}];
+  download(new Blob([JSON.stringify(sample,null,2)],{type:'application/json;charset=utf-8'}),'分问题库模板.json');
+}
+async function readText(file) {
+  const bytes = await file.arrayBuffer();
+  try { return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+  catch { return new TextDecoder('gb18030').decode(bytes); }
+}
+function accessPdf(mode, use) {
+  return new Promise((resolve,reject) => {
+    const opening = indexedDB.open('study-trial-materials',1);
+    opening.onupgradeneeded = () => opening.result.createObjectStore('pdf');
+    opening.onerror = () => reject(opening.error);
+    opening.onblocked = () => reject(new Error('PDF 档案暂时被其他窗口占用。'));
+    opening.onsuccess = () => {
+      const db = opening.result;
+      const tx = db.transaction('pdf',mode);
+      const request = use(tx.objectStore('pdf'));
+      tx.oncomplete = () => { db.close(); resolve(request?.result); };
+      tx.onabort = () => { db.close(); reject(tx.error ?? new Error('PDF 保存失败。')); };
+    };
+  });
+}
+let pdfUrl;
+async function showPdf(material) {
+  const frame = $('#pdf-reader');
+  const message = $('#pdf-message');
+  try {
+    const blob = await accessPdf('readonly',store => store.get(material.id));
+    if (!frame.isConnected) return;
+    if (!blob) throw new Error('找不到本机保存的 PDF。');
+    pdfUrl = URL.createObjectURL(blob);
+    frame.src = pdfUrl;
+    frame.hidden = false;
+    message.hidden = true;
+    message.insertAdjacentHTML('afterend','<button class="btn ghost" data-action="download-pdf" data-id="' + html(material.id) + '">下载原 PDF</button>');
+  } catch {
+    if (message.isConnected) message.textContent = '无法从浏览器读取这份 PDF，请重新导入原文件。';
+  }
+}
+async function importMaterials(files, pasted) {
+  const items = await Promise.all(files.map(async file => {
+    const id = uid('material');
+    if (/\.pdf$/i.test(file.name)) return {id,title:file.name,body:'',pdf:true,blob:new Blob([file],{type:'application/pdf'})};
+    const body = (await readText(file)).trim();
+    if (!body) throw new Error(file.name + ' 是空文件。');
+    return {id,title:file.name,body};
+  }));
+  if (pasted.trim()) items.push({id:uid('material'),title:pasted.trim().split(/\r?\n/)[0].slice(0,70),body:pasted.trim()});
+  if (!items.length) throw new Error('请先选择文件或粘贴资料。');
+  const pdfs = items.filter(item => item.pdf);
+  if (pdfs.length) {
+    try { await accessPdf('readwrite',store => { for (const item of pdfs) store.put(item.blob,item.id); }); }
+    catch { throw new Error('这个浏览器当前无法在本地保存 PDF。'); }
+  }
+  state.materials.push(...items.map(({blob,...metadata}) => metadata));
+  state.materialId = items[0].id;
+  return items.length;
+}
+async function importQuestions(files) {
+  if (!files.length) throw new Error('请先选择题库文件。');
+  const groups = await Promise.all(files.map(async file => {
+    try { return parseQuestionImport(file.name,await readText(file)); }
+    catch (error) { throw new Error(file.name + ' · ' + error.message); }
+  }));
+  const questions = groups.flat().map(q => ({...q,id:uid('question'),breakpoints:[]}));
+  state.questions.push(...questions);
+  state.questionId = questions[0].id;
+  return questions.length;
+}
+async function runImport(isQuestions) {
+  const feedback = $('#import-feedback');
+  const input = $(isQuestions ? '#question-files' : '#material-files');
+  const files = [...input.files];
+  const controls = [...dialog.querySelectorAll('button,input,textarea')];
+  controls.forEach(el => { el.disabled = true; });
+  feedback.hidden = false;
+  feedback.textContent = '正在导入…';
+  try {
+    const count = isQuestions ? await importQuestions(files) : await importMaterials(files,$('#material-paste').value);
+    dialog.close();
+    save();
+    go(isQuestions ? 'practice' : 'study');
+    if ($('#storage-state').textContent !== '临时会话') notify('已导入 ' + count + (isQuestions?' 道题。':' 份资料。'));
+  } catch (error) {
+    feedback.textContent = error.message;
+    feedback.className = 'notice error';
+  } finally {
+    controls.forEach(el => { el.disabled = false; });
+  }
+}
+function bulletEditor(id = '', materialId = '') {
+  const b = state.bullets.find(item => item.id === id);
+  openDialog(b ? '编辑言弹' : '编录言弹','<form id="bullet-form" data-id="' + html(id) + '">' +
+    '<label class="field">名称<input name="title" required maxlength="100" value="' + html(b?.title) + '"></label>' +
+    '<label class="field">核心论据<textarea name="principle" required>' + html(b?.principle) + '</textarea></label>' +
+    '<label class="field">适用条件<textarea name="conditions" required>' + html(b?.conditions) + '</textarea></label>' +
+    '<label class="field">常见误区<textarea name="pitfall">' + html(b?.pitfall) + '</textarea></label>' +
+    '<label class="field">来源资料<select name="materialId"><option value="">未关联资料</option>' +
+    state.materials.map(item => '<option value="' + html(item.id) + '" ' + ((b?.materialId ?? materialId) === item.id?'selected':'') + '>' + html(item.title) + '</option>').join('') +
+    '</select></label><div class="actions"><button class="btn primary">保存言弹</button></div></form>');
+}
+function mappingRow(point = {target:'',reason:'',bulletIds:[]}) {
+  const q = activeQuestion();
+  const known = [...state.bullets,...(q.parent ? q.parent.parts.filter(part => q.needs.includes(part.key)).map(part => ({...part.yieldBullet,id:'part:' + part.key})) : [])];
+  return '<fieldset class="mapping"><legend>切入点与可用言弹</legend><label class="field">题干或论点里的原文<input name="target" value="' + html(point.target) + '" placeholder="填写可从原文选中的关键条件" required></label>' +
+    (known.length ? known.map(b => '<label class="check"><input name="bulletIds" type="checkbox" value="' + html(b.id) + '" ' + (point.bulletIds.includes(b.id)?'checked':'') + '>' + html(b.title) + (b.id.startsWith('part:') ? ' · 本题言弹' : state.collected.includes(b.id) ? '' : ' · 待收集') + '</label>').join('') : '<p class="hint">先到言弹档案编录知识点。</p>') +
+    '<label class="field">参考推理及适用条件<textarea name="reason">' + html(point.reason) + '</textarea></label><button type="button" class="btn ghost" data-action="remove-row">移除此切入点</button></fieldset>';
+}
+function mappingEditor(q) {
+  openDialog('编辑本题论破规则', '<p class="hint">同一切入点可以关联多颗言弹。</p><p class="doc">' + html(q.stem) + '</p>' +
+    '<form id="mapping-form"><label class="field">交叉质询的待辨析论点（可选）<textarea name="claim">' + html(q.claim) + '</textarea></label>' +
+    '<label class="field">交叉质询参考依据（可选）<textarea name="evidence">' + html(q.evidence) + '</textarea></label>' +
+    '<div id="mapping-rows">' + (q.breakpoints ?? []).map(mappingRow).join('') + '</div>' +
+    '<div class="actions"><button type="button" class="btn outline" data-action="add-row">添加切入点</button><button class="btn primary">保存规则</button></div><p id="mapping-error" class="notice error" role="alert" hidden></p></form>');
+}
+function normalizeTarget(value) {
+  return value.normalize('NFKC').replace(/[\s，。！？；,.!?;：:]/g,'');
+}
+function fire(q,t) {
+  const bullet = arsenalForCurrent().find(b => b.id === t.bulletId);
+  if (!t.target.trim() || !bullet || !t.reason.trim() || !t.conditions.trim()) {
+    notify('请填写切入点、选择一颗言弹，并写明推理和适用条件。',true);
+    return;
+  }
+  const text = t.kind === 'cross' ? q.claim : q.stem;
+  const points = (q.breakpoints ?? []).filter(point => text.includes(point.target));
+  const target = normalizeTarget(t.target);
+  const normalizedText = normalizeTarget(text);
+  const hit = target && normalizedText.includes(target) && points.some(point => {
+    const key = normalizeTarget(point.target);
+    return (target === key || target.includes(key)) && point.bulletIds.includes(t.bulletId);
+  });
+  const {kind,bulletId,reason,conditions} = t;
+  const outcome = points.length ? (hit ? 'hit' : 'miss') : 'self';
+  t.attempts.push({kind,target:t.target,bulletId,reason,conditions,bulletTitle:bullet.title,outcome});
+  if (outcome !== 'miss') finishPart(q);
+  save();
+  render();
+}
+function submitNormal(q,normal) {
+  if (q.options.length) {
+    if (!normal.selected.length) return notify('请选择答案。',true);
+    normal.result = q.answer.length === normal.selected.length && q.answer.every(i => normal.selected.includes(i)) ? 'correct' : 'wrong';
+  } else {
+    if (!normal.text.trim()) return notify('请先写下解答。',true);
+    normal.result = 'self';
+  }
+  if (normal.result !== 'wrong') finishPart(q);
+  save();
+  render();
+}
+document.addEventListener('pointerdown',event => {
+  if (event.target.closest('[data-action="use-selection"]')) event.preventDefault();
+});
+document.addEventListener('click',async event => {
+  const btn = event.target.closest('button');
+  if (!btn) return;
+  const {view:next,question,part,mode,kind,material,action,clue,fireBullet,id,option} = btn.dataset;
+  const q = activeQuestion();
+  const r = record(q);
+  const {normal,trial} = r;
+  if (btn.id === 'open-import' || action === 'import') return showImport();
+  if (action === 'close') return dialog.close();
+  if (action === 'template') return questionTemplate();
+  if (action === 'part-template') return partTemplate();
+  if (action === 'import-materials' || action === 'import-questions') return runImport(action === 'import-questions');
+  if (action === 'mapping') return mappingEditor(q);
+  if (action === 'add-row') return $('#mapping-rows').insertAdjacentHTML('beforeend',mappingRow());
+  if (action === 'remove-row') return btn.closest('fieldset').remove();
+  if (action === 'add-bullet') return bulletEditor('',id ?? '');
+  if (action === 'edit-bullet') return bulletEditor(id);
+  if (action === 'download-pdf') {
+    try {
+      const blob = await accessPdf('readonly',store => store.get(id));
+      if (blob) download(blob,state.materials.find(item => item.id === id).title);
+    } catch { notify('无法读取这份 PDF。',true); }
+    return;
+  }
+  if (next) return go(next);
+  if (question) return jump(question);
+  if (part) {
+    record(current()).activePart = part;
+    save();
+    return render();
+  }
+  if (material) {
+    state.materialId = material;
+    save();
+    return go('study');
+  }
+  if (action === 'fire') return fire(q,trial);
+  if (action === 'submit-normal') return submitNormal(q,normal);
+  if (action === 'reference-output' && q.yieldBullet) {
+    return saveOutput(q,r,'reference',q.yieldBullet.principle,q.yieldBullet.conditions);
+  }
+  if (action === 'confirm-part' && q.parent) finishPart(q);
+  if (action === 'reset-normal') {
+    if (q.parent) {
+      r.completed = false;
+      r.output = undefined;
+    } else {
+      normal.selected = [];
+      normal.text = '';
+    }
+    normal.result = null;
+  } else if (action === 'confirm-part') {
+    // finishPart has already updated the dependency stamp.
+  } else if (mode) {
+    record(q).mode = mode;
+  } else if (kind) {
+    if (trial.kind === kind) return;
+    trial.kind = kind;
+    trial.target = '';
+    trial.revealed = false;
+  } else if (option !== undefined) {
+    const i = Number(option);
+    normal.selected = normal.selected.includes(i) ? normal.selected.filter(n => n !== i) : q.answer.length > 1 ? [...normal.selected,i] : [i];
+  } else if (clue) {
+    trial.target = clue;
+  } else if (fireBullet) {
+    trial.bulletId = fireBullet;
+  } else if (action === 'use-selection') {
+    const selection = getSelection();
+    const element = trial.kind === 'cross' && q.claim ? $('#claim-text') : $('#question-stem');
+    const text = selection?.toString().trim();
+    if (!text || !element?.contains(selection.anchorNode) || !element.contains(selection.focusNode)) return notify('请先在原文中选中一段文字。',true);
+    trial.target = text;
+  } else if (action === 'reveal') {
+    trial.revealed = !trial.revealed;
+  } else if (action === 'collect') {
+    if (!state.collected.includes(id)) state.collected.push(id);
+  } else {
+    return;
+  }
+  save();
+  render();
+});
+document.addEventListener('input',event => {
+  const field = event.target;
+  const {normal,trial} = record(activeQuestion());
+  if (field.id === 'normal-text') normal.text = field.value;
+  else if (field.id === 'trial-target') {
+    trial.target = field.value;
+    workspace.querySelectorAll('[data-clue]').forEach(btn => btn.setAttribute('aria-pressed',String(btn.dataset.clue === trial.target)));
+  } else if (field.id === 'trial-reason') trial.reason = field.value;
+  else if (field.id === 'trial-conditions') trial.conditions = field.value;
+  else if (field.id === 'material-notes') state.materials.find(item => item.id === field.dataset.id).notes = field.value;
+  else return;
+  save();
+});
+workspace.addEventListener('change',event => {
+  if (event.target.id === 'chapter-filter') {
+    const chapter = event.target.value;
+    const questions = state.questions.filter(item => chapterKey(item) === chapter);
+    const previous = state.chapterQuestionIds?.[chapter];
+    jump(questions.find(item => item.id === previous)?.id ?? questions[0]?.id);
+  }
+});
+workspace.addEventListener('submit',event => {
+  if (event.target.id !== 'output-form') return;
+  event.preventDefault();
+  const fields = new FormData(event.target);
+  const principle = String(fields.get('principle')).trim();
+  if (!principle) return notify('请填写中间结论。',true);
+  const q = activeQuestion();
+  saveOutput(q,record(q),'own',principle,String(fields.get('conditions')).trim());
+});
+dialog.addEventListener('submit',event => {
+  event.preventDefault();
+  const form = event.target;
+  const fields = new FormData(form);
+  const value = name => String(fields.get(name) ?? '').trim();
+  if (form.id === 'bullet-form') {
+    if (['title','principle','conditions'].some(name => !value(name))) return notify('请填写言弹名称、论据和适用条件。',true);
+    const edit = state.bullets.find(b => b.id === form.dataset.id);
+    const bullet = {id:edit?.id ?? uid('bullet'),title:value('title'),principle:value('principle'),conditions:value('conditions'),pitfall:value('pitfall'),materialId:value('materialId')};
+    if (edit) Object.assign(edit,bullet);
+    else {
+      state.bullets.push(bullet);
+      state.collected.push(bullet.id);
+    }
+  } else if (form.id === 'mapping-form') {
+    const q = activeQuestion();
+    const claim = value('claim');
+    const rows = [...form.querySelectorAll('fieldset')].map(row => ({
+      target:row.querySelector('[name=target]').value.trim(),
+      bulletIds:[...row.querySelectorAll('[name=bulletIds]:checked')].map(field => field.value),
+      reason:row.querySelector('[name=reason]').value.trim()
+    }));
+    const invalid = rows.find(row => !normalizeTarget(row.target) || (!q.stem.includes(row.target) && !claim.includes(row.target)) || !row.bulletIds.length);
+    if (invalid) {
+      const message = $('#mapping-error');
+      message.textContent = '每个切入点须来自题干或论点的原文，并至少关联一颗言弹。';
+      message.hidden = false;
+      return;
+    }
+    const edited = q.parent ? q.parent.parts.find(part => part.key === q.key) : q;
+    Object.assign(edited,{claim,evidence:value('evidence'),breakpoints:rows});
+  }
+  dialog.close();
+  save();
+  render();
+});
+render();
+
+if (location.protocol === 'https:' || (location.protocol === 'http:' && location.hostname === 'localhost')) {
+  const manifest = document.createElement('link');
+  manifest.rel = 'manifest';
+  manifest.href = './manifest.webmanifest';
+  document.head.append(manifest);
+  const indicator = $('#storage-state');
+  if ('serviceWorker' in navigator && indicator.textContent !== '临时会话') {
+    indicator.classList.add('offline-status');
+    indicator.textContent = '准备离线中';
+    navigator.serviceWorker.register('./offline.js')
+      .then(() => navigator.serviceWorker.ready)
+      .then(registration => {
+        if (registration.active && indicator.textContent !== '临时会话') {
+          indicator.textContent = '可离线使用';
+          indicator.title = '此浏览器已缓存题库。断网时可重新打开同一网址。';
+        }
+      })
+      .catch(() => {
+        if (indicator.textContent !== '临时会话') indicator.textContent = '离线未就绪';
+      });
+  }
+}
+</script>
+</body>
+</html>
