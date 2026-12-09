@@ -7,7 +7,7 @@ const assets = [
   new URL('study-icon.svg', scope).href
 ];
 const cachePrefix = 'study-trial-offline:' + scope + ':';
-const cacheName = cachePrefix + '1';
+const cacheName = cachePrefix + '2';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
