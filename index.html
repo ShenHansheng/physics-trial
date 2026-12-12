@@ -156,6 +156,8 @@ dialog::backdrop{background:#11180fb3}
 .scan-pages{display:grid;gap:12px;margin:12px 0}
 .scan-pages a{display:block;overflow:hidden;border-radius:6px;background:white}
 .scan-pages img{display:block;width:100%;height:auto}
+.scan-crop{position:relative}
+.scan-crop img{position:absolute;top:0;left:0}
 .model-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .bullet-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
 @media(max-width:610px){.bullet-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.bullet-filters input{grid-column:1/-1}}
@@ -186,6 +188,7 @@ dialog::backdrop{background:#11180fb3}
 </div>
 <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
 <div id="status" role="status" aria-live="polite" hidden></div>
+<script src="./math-homework/questions.js"></script>
 <script>
 "use strict";
 function parseQuestionImport(filename, input) {
@@ -805,42 +808,63 @@ const physicsBank = [
 const retiredExamples = new Set(['q-distance','q-plane','q-gauss']);
 slabQuestion.chapter = 11;
 const mathSubjects = [
-  {key:'vector-field',title:'向量分析与场论',count:6},
-  {key:'complex-functions',title:'复变函数',count:13},
-  {key:'integral-transforms',title:'积分变换',count:5}
+  {key:'vector-field',title:'向量分析与场论',firstPage:155},
+  {key:'complex-functions',title:'复变函数',firstPage:167},
+  {key:'integral-transforms',title:'积分变换',firstPage:193}
 ];
-const splitAnswerSheets = new Set([5,9,12,15,21,23,24]);
-const mathModels = {
-  'vector-field': [
-    ['参数曲线的切向量','对位置向量逐分量求导，得到切向量。将其除以长度可得单位切向量。','曲线可微，求单位切向量时导数非零。'],
-    ['梯度与方向导数','把给定方向单位化，方向导数等于梯度与该单位向量的点积。','标量场可微，给定方向向量非零。'],
-    ['格林、高斯与斯托克斯公式','用边界与区域之间的积分关系，选择更容易计算的一侧。','先检查区域与场的光滑性、闭合条件和取向。']
-  ],
-  'complex-functions': [
-    ['柯西–黎曼方程','写成 u+iv，比较 uₓ=vᵧ 与 uᵧ=−vₓ。','要用它判定解析，可在邻域内检查一阶偏导连续且方程成立。'],
-    ['幂级数与洛朗展开','先确定中心与收敛区域，再用几何级数展开各因子。','每个几何级数的公比模小于 1，洛朗展开按给定圆环选择形式。'],
-    ['留数定理','找出围道内的孤立奇点，求留数之和，再乘 2πi。','围道正向，奇点不在围道上，其余所需区域内函数解析。']
-  ],
-  'integral-transforms': [
-    ['傅里叶变换的移位与尺度','先化成已知变换对的平移或伸缩，再应用对应性质。','统一正负号、角频率及归一化约定。'],
-    ['卷积定理','在变换域中把卷积化为乘积，或把乘积按原变换约定还原为卷积。','函数满足所用变换和卷积存在的条件。'],
-    ['拉普拉斯变换解初值问题','逐项变换微分方程，代入初值，解出 Y(s) 后反变换。','先确认变换存在，并区分每一阶导数对应的初值项。']
-  ]
-};
-let mathAssignmentNumber = 0;
-const mathAssignments = mathSubjects.flatMap(({key,title,count}) => Array.from({length:count},(_,offset) => {
-  const number = ++mathAssignmentNumber;
-  const firstPage = 153 + 2 * number;
-  return {
-    id:'homework-' + key + '-' + (offset+1),
-    chapter:key, title:'作业（' + (offset+1) + '）',
-    stem:'阅读扫描题页，按原题号记录解答。',
-    source:'《向量分析与场论，复变函数与积分变换习题集》 · PDF 第 ' + firstPage + '–' + (firstPage+1) + ' 页',
-    options:[], answer:'', breakpoints:[],
-    scans:['p'+firstPage,'p'+(firstPage+1)],
-    answerScans:splitAnswerSheets.has(number) ? ['a'+number+'-1','a'+number+'-2'] : ['a'+number+'-1']
-  };
+const mathStages = new Map(mathStageRows.map(row => {
+  const [id,...steps] = row.split('|');
+  return [id,steps];
 }));
+const mathModels = new Map(mathModelRows.map(row => {
+  const [key,title,principle,conditions] = row.split('|');
+  return [key,{id:'math-model-' + key,title,principle,conditions,kind:'model'}];
+}));
+const retiredMathId = id => /^homework-(vector-field|complex-functions|integral-transforms)-(\d+)$/.test(id);
+function mathScanRanges(page, ranges) {
+  return ranges.split('+').map(range => {
+    const [source,bounds] = range.includes(':') ? range.split(':') : [page,range];
+    const [top,bottom] = bounds.split('-').map(Number);
+    return {page:'p' + source,top,bottom};
+  });
+}
+const mathAssignments = mathQuestionRows.map(row => {
+  const [pageText,number,label,questionRanges,answerRanges,model] = row.split(' ');
+  const page = Number(pageText);
+  const subject = mathSubjects.findLast(item => page >= item.firstPage);
+  const assignment = Math.floor((page - subject.firstPage) / 2) + 1;
+  const oldId = 'homework-' + subject.key + '-' + assignment;
+  const answerScans = mathScanRanges(page,answerRanges);
+  const scans = mathScanRanges(page,questionRanges);
+  const source = '《向量分析与场论，复变函数与积分变换习题集》 · PDF 第 ' +
+    [...new Set(scans.map(scan => scan.page.slice(1)))].join('、') + ' 页';
+  const q = {
+    id:oldId + '-q' + number, chapter:subject.key, title:'作业 ' + assignment + ' · 第 ' + number + ' 题 · ' + label,
+    stem:label, source, options:[], answer:'', scans, answerScans, model, normalOnly:!model,
+    breakpoints:model ? [{target:label,bulletIds:[mathModels.get(model).id],reason:''}] : []
+  };
+  const steps = mathStages.get(page + '-' + number);
+  if (!steps) return q;
+  const [target,prompt,intermediate,outputTitle,nextPrompt] = steps;
+  const yieldBullet = {title:outputTitle,principle:intermediate,conditions:'沿用题给条件。'};
+  q.parts = [
+    {key:'derive',needs:[],title:target,stem:target + '。' + prompt,options:[],answer:intermediate,yieldBullet,
+      breakpoints:[{target,bulletIds:[mathModels.get(model).id],reason:''}]},
+    {key:'apply',needs:['derive'],title:'使用中间结论',stem:'用「' + outputTitle + '」继续。' + nextPrompt,options:[],answer:'',answerScans,
+      breakpoints:[{target:outputTitle,bulletIds:['part:derive'],reason:''}]}
+  ];
+  return q;
+});
+for (const subject of mathSubjects) {
+  const keys = new Set(mathAssignments.filter(q => q.chapter === subject.key && q.model).map(q => q.model));
+  const cards = [...keys].map(key => mathModels.get(key));
+  const materialId = 'math-material-' + subject.key;
+  sampleMaterials.push({
+    id:materialId,title:subject.title + ' · 公式与模型',
+    body:cards.map(card => card.title + '\n' + card.principle + '\n适用条件：' + card.conditions).join('\n\n')
+  });
+  sampleBullets.push(...cards.map(card => ({...card,chapter:subject.key,materialId})));
+}
 const sampleQuestions = [slabQuestion,...physicsBank,...mathAssignments];
 const icons = {
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8m-9 4h4"/>',
@@ -859,13 +883,14 @@ try {
   const previous = JSON.parse(localStorage.getItem(storageKey));
   if (previous && Array.isArray(previous.questions)) {
     state = previous;
-    state.questions = state.questions.filter(question => !retiredExamples.has(question.id));
+    state.questions = state.questions.filter(question => !retiredExamples.has(question.id) && !retiredMathId(question.id));
     const existing = new Map(state.questions.map(q => [q.id,q]));
     for (const question of sampleQuestions) {
       if (existing.has(question.id)) existing.get(question.id).chapter ??= question.chapter;
       else state.questions.push(structuredClone(question));
     }
     if (retiredExamples.has(state.questionId)) state.questionId = defaults.questionId;
+    if (retiredMathId(state.questionId)) state.questionId += '-q1';
     const existingMaterials = new Set(state.materials.map(item => item.id));
     const existingBullets = new Set(state.bullets.map(item => item.id));
     state.materials.push(...structuredClone(sampleMaterials.filter(item => !existingMaterials.has(item.id))));
@@ -1075,10 +1100,9 @@ function temporaryBullets() {
 }
 const arsenalForCurrent = () => {
   const q = current();
-  const models = q.scans ? mathModels[q.chapter].map(([title,principle,conditions], index) => ({
-    id:'math-model-' + q.chapter + '-' + (index + 1),kind:'model',title,principle,conditions
-  })) : [];
-  return [...models,...collected(),...temporaryBullets()];
+  const visibleModels = q.model ? [...new Set(mathAssignments.filter(item => item.chapter === q.chapter && item.model).map(item => mathModels.get(item.model)))] : [];
+  const bullets = [...visibleModels,...collected(),...temporaryBullets()];
+  return [...new Map(bullets.map(bullet => [bullet.id,bullet])).values()];
 };
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); }
@@ -1181,6 +1205,7 @@ function jump(questionId) {
   go('practice');
 }
 function questionLabel(q) {
+  if (q.scans) return q.title;
   const stem = q.title || q.stem.replace(/\s+/g,' ');
   return stem.length > 27 ? stem.slice(0,26) + '…' : stem;
 }
@@ -1196,7 +1221,7 @@ function caseList(q) {
     const trial = r?.trial?.attempts.at(-1);
     const complete = isComplete(item);
     const label = complete ? '已作答' : item.parts ? item.parts.length + ' 步' : trial ? '论破待复盘' : item.id === q.id ? '进行中' : '待作答';
-    return '<li><button class="case" data-question="' + html(item.id) + '" aria-current="' + (item.id === q.id) + '"><span class="case-num">' + number(i+1) + '</span><span><span class="case-label">' + html(questionLabel(item)) + '</span><span class="case-state">' + label + '</span></span></button></li>';
+    return '<li><button class="case" data-question="' + html(item.id) + '" aria-current="' + (item.id === q.id) + '"><span class="case-num">' + number(i+1) + '</span><span><span class="case-label">' + html(questionLabel(item)) + '</span><span class="case-state">' + label + (item.scans ? ' · ' + (item.normalOnly ? '常规' : '可论破') : '') + '</span></span></button></li>';
   }).join('') + '</ol><div class="case-stats"><span>本章 ' + questions.filter(isComplete).length + ' / ' + questions.length + ' 题</span><button class="btn ghost" data-action="import">导入题库</button></div></aside>';
 }
 function renderPractice() {
@@ -1207,15 +1232,16 @@ function renderPractice() {
   const i = questions.indexOf(parent);
   const blocked = q.parent && dependencyState(parent,q).missing.length;
   workspace.innerHTML = banner('学级裁判', '解题工作台', '从题干找到切入点，用知识点推进解题。') +
-    '<div class="workspace"><section class="work-area"><div class="work-heading"><h2><small>' + html(chapterTitle(chapterKey(parent))) + '</small>第 ' + number(i+1) + ' 题' + (parent.title ? ' · ' + html(parent.title) : '') + '</h2>' +
-    '<div class="segment" role="group" aria-label="本题模式"><button data-mode="normal" aria-pressed="' + (r.mode === 'normal') + '">常规作答</button><button data-mode="trial" aria-pressed="' + (r.mode === 'trial') + '">' + icon('bolt') + '论破</button></div></div>' +
+    '<div class="workspace"><section class="work-area"><div class="work-heading"><h2><small>' + html(chapterTitle(chapterKey(parent))) + '</small>' +
+    (parent.scans ? html(parent.title) : '第 ' + number(i+1) + ' 题' + (parent.title ? ' · ' + html(parent.title) : '')) + '</h2>' +
+    (parent.normalOnly ? '<span class="muted">仅常规作答</span>' : '<div class="segment" role="group" aria-label="本题模式"><button data-mode="normal" aria-pressed="' + (r.mode === 'normal') + '">常规作答</button><button data-mode="trial" aria-pressed="' + (r.mode === 'trial') + '">' + icon('bolt') + '论破</button></div>') + '</div>' +
     '<article class="sheet">' + (q.parent ? partHeader(parent,q) : '') +
-    '<h3 class="stem" id="question-stem">' + html(q.stem) + '</h3>' + figureMarkup(q.figure) + (q.scans ? scanPages(q.scans,'作业原页') : '') +
+    '<h3 class="stem" id="question-stem">' + html(q.stem) + '</h3>' + figureMarkup(q.figure) + (parent.scans ? scanPages(parent.scans,'原题') : '') +
     (!q.parent && q.source ? '<small class="muted part-source">' + html(q.source) + '</small>' : '') +
     (q.parent ? partStatus(parent,q,r) : '') +
-    (blocked ? '' : (r.mode === 'normal' ? normalPanel(q,r.normal) : trialPanel(q,r.trial)) + (q.parent ? outputPanel(q,r) : '')) + '</article>' +
+    (blocked ? '' : (r.mode === 'normal' || parent.normalOnly ? normalPanel(q,r.normal) : trialPanel(q,r.trial)) + (q.parent ? outputPanel(q,r) : '')) + '</article>' +
     '<div class="actions"><button class="btn outline" data-question="' + html(questions[i-1]?.id ?? '') + '" ' + (!i?'disabled':'') + '>' + icon('left') + '上一题</button><button class="btn outline" data-question="' + html(questions[i+1]?.id ?? '') + '" ' + (!questions[i+1]?'disabled':'') + '>下一题' + icon('right') + '</button>' +
-    (q.scans ? '' : '<button class="btn ghost spacer" data-action="mapping">编辑论破规则</button>') + '</div></section>' +
+    (parent.scans ? '' : '<button class="btn ghost spacer" data-action="mapping">编辑论破规则</button>') + '</div></section>' +
     caseList(parent) + '</div>';
 }
 function slabFigure() {
@@ -1286,10 +1312,12 @@ function reference(q) {
 }
 function scanPages(pages,label) {
   return '<div class="scan-pages">' + pages.map((page,index) => {
-    const path = './math-homework/' + encodeURIComponent(page) + '.jpg';
+    const path = './math-homework/' + encodeURIComponent(page.page) + '.jpg';
+    const imageRatio = (page.page.slice(1) % 2 ? 1048 : 1047) / 1600;
+    const ratio = imageRatio / (page.bottom - page.top);
     const description = label + ' · ' + (index+1) + '/' + pages.length;
-    return '<a href="' + path + '" target="_blank" rel="noopener" title="打开原图">' +
-      '<img loading="lazy" src="' + path + '" alt="' + html(description) + '"></a>';
+    return '<a class="scan-crop" href="' + path + '" target="_blank" rel="noopener" title="打开原图" style="aspect-ratio:' + ratio + '">' +
+      '<img loading="lazy" src="' + path + '" style="transform:translateY(-' + page.top * 100 + '%)" alt="' + html(description) + '"></a>';
   }).join('') + '</div>';
 }
 function normalPanel(q,normal) {
@@ -1348,7 +1376,7 @@ function trialPanel(q,t) {
     '<div class="step-title">1．选中关键条件</div>' + (claims ? '<p class="claim" id="claim-text">' + html(q.claim) + '</p>' : '') +
     '<div class="clue-picks">' + clues.map(clue => '<button data-clue="' + html(clue) + '" aria-pressed="' + (t.target === clue) + '">' + html(clue) + '</button>').join('') + '</div>' +
     '<label class="field">我的切入点<input id="trial-target" value="' + html(t.target) + '" placeholder="从题干摘录，或写下你发现的条件"></label>' +
-    (q.scans ? '' : '<button class="btn ghost" data-action="use-selection">使用选中的原文</button>') +
+    ((q.parent ?? q).scans ? '' : '<button class="btn ghost" data-action="use-selection">使用选中的原文</button>') +
     '<div class="step-title">2．选择言弹</div>' +
     (arsenal.length ? '<div class="stack" aria-label="可用言弹">' + arsenal.map((b,i) => '<button class="option" data-fire-bullet="' + html(b.id) + '" aria-pressed="' + (t.bulletId === b.id) + '"><span class="letter">' + number(i+1) + '</span><span>' + html(b.title) + (b.origin ? '<small>本题言弹 · ' + (b.origin === 'reference'?'参考结论':'自行整理') + '</small>' : b.kind === 'model' ? '<small>模型言弹</small>' : '') +
     (t.bulletId === b.id ? (b.recognition ? '<small>' + html(b.recognition) + '</small>' : '') + '<small>' + html(b.principle) + '</small>' +
@@ -1409,7 +1437,7 @@ function renderBullets() {
   workspace.innerHTML = banner('言弹档案', '定律与常见模型', '按题目条件查找可以调用的言弹。') +
     '<div class="section-head"><h2>已收集 ' + collected().length + ' / ' + state.bullets.length + ' 颗</h2><div><button class="btn ghost" data-view="study">自由搜索</button> <button class="btn primary" data-action="add-bullet">编录言弹</button></div></div>' +
     '<div class="bullet-filters"><select id="bullet-chapter" aria-label="筛选言弹章节">' + option('all','全部章节',bulletFilters.chapter) +
-    Object.keys(physicsChapters).map(chapter => option(chapter,'第 ' + chapter + ' 章',bulletFilters.chapter)).join('') + '</select>' +
+    [...Object.keys(physicsChapters),...mathSubjects.map(subject => subject.key)].map(chapter => option(chapter,chapterTitle(chapter),bulletFilters.chapter)).join('') + '</select>' +
     '<select id="bullet-type" aria-label="筛选言弹类型">' + Object.entries({all:'全部言弹',model:'常见模型',collected:'已收集'}).map(([value,label]) => option(value,label,bulletFilters.type)).join('') + '</select>' +
     '<input type="search" id="bullet-query" aria-label="搜索言弹" placeholder="按模型、线索或公式搜索" value="' + html(bulletFilters.query) + '"></div><div id="bullet-results"></div>';
   renderBulletResults();
@@ -1431,6 +1459,15 @@ function renderReview() {
       const saved = state.records[partId(q,part.key)];
       return saved?.output || reviewed(saved);
     }) : reviewed(state.records[q.id]));
+  const previousMath = Object.entries(state.records).filter(([id,saved]) =>
+    retiredMathId(id) && (reviewed(saved) || saved.normal.text || hasInk(saved.normal.ink) || hasInk(saved.trial.ink)));
+  const previousMathMarkup = previousMath.map(([id,saved]) => {
+    const assignment = mathAssignments.find(item => item.id === id + '-q1');
+    if (!assignment) return '';
+    const title = chapterTitle(assignment.chapter) + ' · 作业 ' + id.split('-').at(-1) + ' · 整套作答记录';
+    const draft = saved.normal.result ? '' : '<p class="doc">' + html(saved.normal.text) + '</p>' + inkPreview(saved.normal.ink);
+    return '<details class="sheet"><summary>' + html(title) + '</summary>' + draft + reviewAnswer(assignment,saved) + '</details>';
+  }).join('');
   workspace.innerHTML = banner('案件复盘', '作答与论破记录', '回看调用过的言弹、切入点和推理。') +
     '<div class="section-head"><h2>作答记录</h2><button class="btn outline" data-view="practice">继续做题</button></div>' +
     (played.length ? '<div class="review">' + played.map(q => {
@@ -1447,7 +1484,8 @@ function renderReview() {
       }
       return '<details class="sheet"><summary>' + html(questionLabel(q)) + '</summary>' + reviewAnswer(q,record(q)) +
         '<div class="actions"><button class="btn outline" data-question="' + html(q.id) + '">回到本题</button></div></details>';
-    }).join('') + '</div>' : '<div class="notice">完成作答或提交论破后，记录会出现在这里。</div>');
+    }).join('') + '</div>' : (previousMathMarkup ? '' : '<div class="notice">完成作答或提交论破后，记录会出现在这里。</div>')) +
+    (previousMathMarkup ? '<div class="review">' + previousMathMarkup + '</div>' : '');
 }
 function reviewAnswer(q,r,includeConflicts = true) {
       const {normal,trial} = r;
@@ -1882,11 +1920,13 @@ function applyStudy(snapshot) {
     const updates = snapshot[field];
     const existing = new Set(state[field].map(item => item.id));
     state[field] = state[field].map(item => Object.hasOwn(updates,item.id) ? updates[item.id] : item);
-    state[field].push(...Object.values(updates).filter(item => !existing.has(item.id)));
+    state[field].push(...Object.values(updates).filter(item => !existing.has(item.id) &&
+      (field !== 'questions' || !retiredMathId(item.id))));
   }
   state.records = snapshot.records;
   state.collected = snapshot.collected;
-  const {questionId,chapterQuestionIds} = snapshot.position;
+  const {questionId:previousId,chapterQuestionIds} = snapshot.position;
+  const questionId = retiredMathId(previousId) ? previousId + '-q1' : previousId;
   if (state.questions.some(q => q.id === questionId)) state.questionId = questionId;
   state.chapterQuestionIds = chapterQuestionIds;
 }

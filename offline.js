@@ -2,18 +2,15 @@
 
 const scope = self.registration.scope;
 const home = new URL('index.html', scope).href;
-const splitAnswerSheets = new Set([5,9,12,15,21,23,24]);
-const exercisePages = Array.from({length:48}, (_, index) => 'p' + (155 + index));
-const answerPages = Array.from({length:24}, (_, index) => index + 1).flatMap(number =>
-  splitAnswerSheets.has(number) ? ['a' + number + '-1', 'a' + number + '-2'] : ['a' + number + '-1']
-);
+const mathPages = Array.from({length:60}, (_, index) => 'math-homework/p' + (155 + index) + '.jpg');
 const assets = new Set([
   'manifest.webmanifest',
   'study-icon.svg',
-  ...[...exercisePages, ...answerPages].map(page => 'math-homework/' + page + '.jpg')
+  'math-homework/questions.js',
+  ...mathPages
 ].map(path => new URL(path, scope).href));
 const cachePrefix = 'study-trial-offline:' + scope + ':';
-const cacheName = cachePrefix + '4';
+const cacheName = cachePrefix + '5';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
