@@ -7,10 +7,11 @@ const assets = new Set([
   'manifest.webmanifest',
   'study-icon.svg',
   'math-homework/questions.js',
+  'math-homework/course.js',
   ...mathPages
 ].map(path => new URL(path, scope).href));
 const cachePrefix = 'study-trial-offline:' + scope + ':';
-const cacheName = cachePrefix + '5';
+const cacheName = cachePrefix + '6';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
