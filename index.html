@@ -166,7 +166,7 @@ dialog::backdrop{background:#11180fb3}
 <body>
 <header class="top">
   <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 18 10 5h3l-3 7h9l-5 7h-4l3-4H6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span>学级裁判</div>
-  <div class="top-actions"><span class="local" id="storage-state">本机工作台</span><button class="btn outline" id="open-import"><span class="icon" data-icon="upload" aria-hidden="true"></span>导入</button></div>
+  <div class="top-actions"><span class="local" id="storage-state">本机工作台</span><button class="btn outline" id="open-sync">同步</button><button class="btn outline" id="open-import"><span class="icon" data-icon="upload" aria-hidden="true"></span>导入</button></div>
 </header>
 <div class="shell">
   <aside class="side">
@@ -854,8 +854,11 @@ function activeQuestion() {
   const part = q.parts.find(item => item.key === record(q).activePart) ?? q.parts[0];
   return {...part,id:partId(q,part.key),parent:q};
 }
+function blankRecord() {
+  return { mode: 'normal', normal: { selected: [], text: '', result: null }, trial: { kind: 'active', target: '', bulletId: '', reason: '', conditions: '', attempts: [], revealed: false } };
+}
 function record(question) {
-  return state.records[question.id] ??= { mode: 'normal', normal: { selected: [], text: '', result: null }, trial: { kind: 'active', target: '', bulletId: '', reason: '', conditions: '', attempts: [], revealed: false } };
+  return state.records[question.id] ??= blankRecord();
 }
 const hasInk = pages => Boolean(pages?.some(page => page.length));
 const sameInk = (left,right) => JSON.stringify(left?.filter(page => page.length) ?? []) === JSON.stringify(right?.filter(page => page.length) ?? []);
@@ -935,6 +938,7 @@ function bindInk(canvas,owner) {
     if (pointer !== null || event.button !== 0) return;
     event.preventDefault();
     pointer = event.pointerId;
+    canvas.dataset.writing = '';
     stroke = '';
     lastPoint = null;
     canvas.setPointerCapture(pointer);
@@ -950,6 +954,7 @@ function bindInk(canvas,owner) {
     canvas.addEventListener(name,event => {
       if (event.pointerId !== pointer) return;
       pointer = null;
+      delete canvas.dataset.writing;
       if (stroke) pages[page].push(stroke);
       stroke = '';
       store();
@@ -1034,6 +1039,7 @@ function save() {
     $('#storage-state').textContent = '临时会话';
     notify('浏览器暂时无法保存进度。本次打开期间仍可继续使用。', true);
   }
+  scheduleSync();
 }
 function notify(message, error = false) {
   const status = $('#status');
@@ -1048,7 +1054,7 @@ function go(next) {
   render();
 }
 function number(n) { return String(n).padStart(2, '0'); }
-function reviewed(record) { return Boolean(record && (record.normal.result || record.trial.attempts.length || record.trial.revealed)); }
+function reviewed(record) { return Boolean(record && (record.normal.result || record.normal.mistakes?.length || record.trial.attempts.length || record.trial.revealed || record.otherDevice?.length)); }
 function progress() {
   const done = state.questions.filter(isComplete).length;
   $('#material-count').textContent = number(state.materials.length);
@@ -1386,14 +1392,20 @@ function renderReview() {
         '<div class="actions"><button class="btn outline" data-question="' + html(q.id) + '">回到本题</button></div></details>';
     }).join('') + '</div>' : '<div class="notice">完成作答或提交论破后，记录会出现在这里。</div>');
 }
-function reviewAnswer(q,r) {
+function reviewAnswer(q,r,includeConflicts = true) {
       const {normal,trial} = r;
       return (normal.result ? '<p class="doc">常规作答 · ' + html(normal.result === 'correct' ? '正确' : normal.result === 'wrong' ? '有误' : '自评') + '\n' +
           html(q.options.length ? normal.selected.map(i => q.options[i]).join(' / ') : normal.text) + '</p>' + inkPreview(normal.ink) : '') +
+        (normal.mistakes ?? []).map(mistake => '<div class="notice error"><strong>历史错题记录</strong><p>' +
+          html(mistake.selected.map(i => q.options[i]).join(' / ')) + '</p>' + inkPreview(mistake.ink) + '</div>').join('') +
         trial.attempts.map(attempt => '<div class="notice' + (attempt.outcome === 'miss'?' error':'') + '"><strong>' +
           (attempt.kind === 'cross'?'交叉质询':'主动找切入点') + ' · ' + ({hit:'匹配',miss:'未匹配',self:'自评'})[attempt.outcome] + '</strong><p>切入点 · ' + html(attempt.target) +
           '\n言弹 · ' + html(attempt.bulletTitle ?? state.bullets.find(b => b.id === attempt.bulletId)?.title) + (attempt.reason ? '\n推理 · ' + html(attempt.reason) : '') +
           (attempt.conditions ? '\n适用条件 · ' + html(attempt.conditions) : '') + '</p>' + inkPreview(attempt.ink) + '</div>').join('') +
+        (includeConflicts ? (r.otherDevice ?? []).map(copy => '<details class="notice"><summary>另一设备的作答副本</summary>' +
+          '<p>' + html(copy.normal.text) + '</p>' + inkPreview(copy.normal.ink) +
+          (copy.output ? '<p>' + html(copy.output.principle) + '</p>' + inkPreview(copy.output.ink) : '') +
+          reviewAnswer(q,copy,false) + '</details>').join('') : '') +
         '<div class="notice">' + reference(q) + '</div>';
 }
 function openDialog(title, content) {
@@ -1585,6 +1597,7 @@ document.addEventListener('click',async event => {
   const r = record(q);
   const {normal,trial} = r;
   if (btn.id === 'open-import' || action === 'import') return showImport();
+  if (btn.id === 'open-sync') return openSync();
   if (action === 'close') return dialog.close();
   if (action === 'template') return questionTemplate();
   if (action === 'part-template') return partTemplate();
@@ -1620,6 +1633,9 @@ document.addEventListener('click',async event => {
   }
   if (action === 'confirm-part' && q.parent) finishPart(q);
   if (action === 'reset-normal') {
+    if (normal.result === 'wrong') {
+      (normal.mistakes ??= []).push({selected:normal.selected,ink:normal.ink});
+    }
     if (q.parent) {
       r.completed = false;
       r.output = undefined;
@@ -1737,7 +1753,259 @@ dialog.addEventListener('submit',event => {
   save();
   render();
 });
+const syncKey = 'study-trial-github-pairing-v1';
+const syncBaseKey = 'study-trial-github-sync-base-v1';
+const syncTokenKey = 'study-trial-github-token-v1';
+let syncToken;
+let pairing;
+let syncTimer;
+let syncing = false;
+try {
+  pairing = localStorage.getItem(syncKey);
+  syncToken = sessionStorage.getItem(syncTokenKey);
+} catch {}
+
+function syncSnapshot() {
+  const excludeBuiltIn = (items, builtIn) => {
+    const ids = new Set(builtIn.map(item => item.id));
+    return Object.fromEntries(items.filter(item => !ids.has(item.id)).map(item => [item.id,item]));
+  };
+  const blank = JSON.stringify(blankRecord());
+  return {
+    records:Object.fromEntries(Object.entries(state.records).filter(([,r]) => JSON.stringify(r) !== blank)),
+    questions:excludeBuiltIn(state.questions,sampleQuestions),
+    bullets:excludeBuiltIn(state.bullets,sampleBullets),
+    materials:excludeBuiltIn(state.materials.filter(item => !item.pdf),sampleMaterials),
+    collected:state.collected,
+    position:{questionId:state.questionId, chapterQuestionIds:state.chapterQuestionIds ?? {}}
+  };
+}
+const syncEqual = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+function uniqueRecords(...lists) {
+  return [...new Map(lists.flat().map(value => [JSON.stringify(value),value])).values()];
+}
+function mergeStudy(base,local,remote) {
+  function mergeMap(before,ours,theirs,resolve) {
+    return Object.fromEntries([...new Set([...Object.keys(theirs),...Object.keys(ours)])].map(id => {
+      const left = Object.hasOwn(ours,id) ? ours[id] : undefined;
+      const right = Object.hasOwn(theirs,id) ? theirs[id] : undefined;
+      const original = Object.hasOwn(before,id) ? before[id] : undefined;
+      const value = left === undefined || syncEqual(left,original) ? right ?? left
+        : right === undefined || syncEqual(right,original) || syncEqual(left,right) ? left : resolve(left,right);
+      return [id,value];
+    }));
+  }
+  function mergeAttempts(left,right) {
+    const {otherDevice:localCopies = [],...ours} = left;
+    const {otherDevice:remoteCopies = [],...theirs} = right;
+    const attempts = uniqueRecords(theirs.trial.attempts,ours.trial.attempts);
+    const mistakes = uniqueRecords(theirs.normal.mistakes ?? [],ours.normal.mistakes ?? []);
+    const draft = {...ours,trial:{...ours.trial,attempts}};
+    if (mistakes.length) draft.normal = {...ours.normal,mistakes};
+    const copies = uniqueRecords(localCopies,remoteCopies,
+      syncEqual({...theirs,trial:{...theirs.trial,attempts:[]}}, {...ours,trial:{...ours.trial,attempts:[]}}) ? [] : [theirs]);
+    if (copies.length) draft.otherDevice = copies;
+    return draft;
+  }
+  const preferLocal = left => left;
+  const merged = {};
+  for (const field of ['records','questions','bullets','materials']) {
+    merged[field] = mergeMap(base?.[field] ?? {},local[field],remote[field],field === 'records' ? mergeAttempts : preferLocal);
+  }
+  merged.collected = [...new Set([...remote.collected,...local.collected])];
+  const useRemotePosition = syncEqual(local.position,base?.position) ||
+    (!base && !Object.keys(local.records).length && local.position.questionId === defaults.questionId);
+  merged.position = useRemotePosition ? remote.position : local.position;
+  merged.position = {...merged.position,chapterQuestionIds:mergeMap(base?.position.chapterQuestionIds ?? {},
+    local.position.chapterQuestionIds,remote.position.chapterQuestionIds,preferLocal)};
+  return merged;
+}
+function applyStudy(snapshot) {
+  for (const field of ['questions','bullets','materials']) {
+    const updates = snapshot[field];
+    const existing = new Set(state[field].map(item => item.id));
+    state[field] = state[field].map(item => Object.hasOwn(updates,item.id) ? updates[item.id] : item);
+    state[field].push(...Object.values(updates).filter(item => !existing.has(item.id)));
+  }
+  state.records = snapshot.records;
+  state.collected = snapshot.collected;
+  const {questionId,chapterQuestionIds} = snapshot.position;
+  if (state.questions.some(q => q.id === questionId)) state.questionId = questionId;
+  state.chapterQuestionIds = chapterQuestionIds;
+}
+function bytesToBase64(bytes) {
+  let result = '';
+  for (let index = 0; index < bytes.length; index += 8192) {
+    result += String.fromCharCode(...bytes.subarray(index,index+8192));
+  }
+  return btoa(result);
+}
+const base64ToBytes = value => Uint8Array.from(atob(value),char => char.charCodeAt(0));
+async function openPair(code) {
+  const parsed = JSON.parse(new TextDecoder().decode(base64ToBytes(code)));
+  const repo = parsed.repo;
+  const secret = base64ToBytes(parsed.secret);
+  if (typeof repo !== 'string' || !/^[A-Za-z\d-]+\/[A-Za-z\d_.-]+$/.test(repo) || secret.length !== 32) {
+    throw Error('配对码格式有误。');
+  }
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256',secret));
+  const id = Array.from(hash,byte => byte.toString(16).padStart(2,'0')).join('');
+  const key = await crypto.subtle.importKey('raw',secret,'AES-GCM',false,['encrypt','decrypt']);
+  const [owner,name] = repo.split('/');
+  if (name === '.' || name === '..') throw Error('配对码格式有误。');
+  const repository = 'https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(name);
+  return {repository,url:repository + '/contents/progress-' + id + '.enc',key};
+}
+async function encryptProgress(key,payload) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(payload));
+  const encrypted = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data));
+  const bytes = new Uint8Array(iv.length + encrypted.length);
+  bytes.set(iv);
+  bytes.set(encrypted,iv.length);
+  return bytesToBase64(bytes);
+}
+async function readProgress(key,ciphertext) {
+  const bytes = base64ToBytes(ciphertext);
+  const plain = await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12));
+  const snapshot = JSON.parse(new TextDecoder().decode(plain));
+  if (!snapshot?.records || !snapshot.questions || !snapshot.bullets || !snapshot.materials ||
+      !Array.isArray(snapshot.collected) || !snapshot.position) throw Error('云端记录格式无法识别。');
+  return snapshot;
+}
+function scheduleSync() {
+  if (!pairing) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => syncProgress(),5000);
+}
+function isWriting() {
+  return Boolean(document.activeElement?.matches('input, textarea, select') || workspace.querySelector('[data-writing]'));
+}
+async function syncProgress(code = pairing,{create = false,manual = false,token = syncToken} = {}) {
+  if (!code || !token || syncing || (!manual && (document.hidden || dialog.open || isWriting()))) return;
+  syncing = true;
+  const status = $('#sync-status');
+  if (status) status.textContent = '正在同步…';
+  try {
+    const {url,repository,key} = await openPair(code);
+    const headers = {Authorization:'Bearer ' + token, Accept:'application/vnd.github+json'};
+    const request = (address,options = {}) => fetch(address,{cache:'no-store',redirect:'error',
+      signal:AbortSignal.timeout(12000),...options,headers:{...headers,...options.headers}});
+    if (manual) {
+      const repo = await request(repository);
+      if (!repo.ok) throw Error('GitHub 无法读取仓库，请核对仓库名称、令牌和权限。');
+      if (!(await repo.json()).private) throw Error('请选择专门存放进度的私有仓库。');
+    }
+    const last = JSON.parse(localStorage.getItem(syncBaseKey) ?? 'null');
+    for (let tries = 0; tries < 3; tries++) {
+      const response = await request(url);
+      if (response.status === 404 && !create) throw Error('找不到该配对记录，请核对配对码。');
+      if (!response.ok && response.status !== 404) throw Error('同步服务暂时无法读取进度。');
+      const stored = response.ok ? await response.json() : null;
+      const remote = stored ? await readProgress(key,stored.content.replace(/\s/g,'')) : null;
+      const baseline = last?.pairing === code ? last.snapshot : null;
+      const local = syncSnapshot();
+      const merged = remote ? mergeStudy(baseline,local,remote) : local;
+      if (!syncEqual(merged,remote)) {
+        const ciphertext = await encryptProgress(key,merged);
+        if (base64ToBytes(ciphertext).length > 900000) throw Error('进度超出同步容量，本机记录仍在。');
+        const result = await request(url,{method:'PUT',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({message:'Sync study progress',content:ciphertext,sha:stored?.sha})});
+        if (result.status === 409 || result.status === 422) continue;
+        if (!result.ok) throw Error('GitHub 无法保存进度，请确认仓库已初始化且令牌可以写入内容。');
+      }
+      const latest = syncSnapshot();
+      if (!manual && (dialog.open || isWriting())) {
+        scheduleSync();
+        return;
+      }
+      const final = syncEqual(latest,local) ? merged : mergeStudy(local,latest,merged);
+      const changed = !syncEqual(latest,final);
+      if (changed) applyStudy(final);
+      localStorage.setItem(syncBaseKey,JSON.stringify({pairing:code,snapshot:merged}));
+      localStorage.setItem(syncKey,code);
+      pairing = code;
+      syncToken = token;
+      sessionStorage.setItem(syncTokenKey,token);
+      if (changed) {
+        save();
+        render();
+      }
+      if (!syncEqual(final,merged)) scheduleSync();
+      if (manual) openSync('已同步 · ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}));
+      return;
+    }
+    throw Error('另一台设备正在更新，请稍后同步。');
+  } catch (error) {
+    if (status) status.textContent = error instanceof TypeError ? '无法连接 GitHub，请检查网络。' : error.message;
+  } finally {
+    syncing = false;
+  }
+}
+function openSync(message = '') {
+  if (!crypto.subtle) {
+    openDialog('跨设备同步','<p class="notice">请在 HTTPS 网页中使用配对同步。</p>');
+    return;
+  }
+  const tokenInput = '<label class="field">GitHub 访问令牌<input id="sync-token" type="password" autocomplete="off" placeholder="只在此网页输入"></label>';
+  openDialog('GitHub 跨设备同步',pairing ?
+    '<label class="field">我的配对码<textarea id="pair-code" readonly>' + html(pairing) + '</textarea></label>' +
+    '<p class="hint">在另一台设备输入此码和该仓库的 GitHub 令牌。</p>' + (syncToken ? '' : tokenInput) +
+    '<div class="actions"><button class="btn primary" id="sync-now">立即同步</button><button class="btn outline" id="copy-pair">复制配对码</button>' +
+    '<button class="btn outline" id="disconnect-pair">解除此设备配对</button></div>' :
+    '<label class="field">已有配对码<textarea id="pair-code" placeholder="粘贴另一台设备的配对码"></textarea></label>' +
+    tokenInput +
+    '<div class="actions"><button class="btn primary" id="join-pair">绑定设备</button></div>' +
+    '<details class="sub-section"><summary>首次设置同步</summary><label class="field">GitHub 私有仓库<input id="sync-repo" placeholder="用户名/仓库名"></label>' +
+    '<p class="hint">使用已初始化的私有仓库，令牌只需授权这个仓库的 Contents 读取和写入。</p>' +
+    '<div class="actions"><button class="btn outline" id="create-pair">生成配对码</button></div></details>');
+  dialog.insertAdjacentHTML('beforeend','<p class="hint" id="sync-status" role="status">' + html(message) + '</p>');
+}
+dialog.addEventListener('click',async event => {
+  const id = event.target.closest('button')?.id;
+  const token = $('#sync-token')?.value.trim() || syncToken;
+  if (['sync-now','join-pair','create-pair'].includes(id) && !token) {
+    $('#sync-status').textContent = '请输入 GitHub 访问令牌。';
+    return;
+  }
+  if (id === 'sync-now') return syncProgress(pairing,{manual:true,token});
+  if (id === 'join-pair') {
+    const code = $('#pair-code').value.replace(/\s/g,'');
+    try { await openPair(code); } catch { $('#sync-status').textContent = '请输入完整配对码。'; return; }
+    return syncProgress(code,{manual:true,token});
+  }
+  if (id === 'create-pair') {
+    try {
+      const repo = $('#sync-repo').value.trim();
+      const secret = bytesToBase64(crypto.getRandomValues(new Uint8Array(32)));
+      const code = bytesToBase64(new TextEncoder().encode(JSON.stringify({repo,secret})));
+      await openPair(code);
+      return syncProgress(code,{create:true,manual:true,token});
+    } catch { $('#sync-status').textContent = '请输入用户名/私有仓库名。'; }
+  }
+  if (id === 'copy-pair') {
+    try {
+      await navigator.clipboard.writeText(pairing);
+      $('#sync-status').textContent = '已复制配对码。';
+    } catch {
+      $('#pair-code').select();
+      $('#sync-status').textContent = '请选择并复制配对码。';
+    }
+  }
+  if (id === 'disconnect-pair' && !syncing) {
+    localStorage.removeItem(syncKey);
+    localStorage.removeItem(syncBaseKey);
+    sessionStorage.removeItem(syncTokenKey);
+    syncToken = undefined;
+    pairing = undefined;
+    openSync('本机已解除配对，答题记录仍保存在本机。');
+  }
+});
+window.addEventListener('online',() => syncProgress());
+document.addEventListener('visibilitychange',() => { if (!document.hidden) syncProgress(); });
+setInterval(() => syncProgress(),30000);
 render();
+syncProgress();
 
 if (location.protocol === 'https:' || (location.protocol === 'http:' && location.hostname === 'localhost')) {
   const manifest = document.createElement('link');
