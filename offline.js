@@ -2,12 +2,18 @@
 
 const scope = self.registration.scope;
 const home = new URL('index.html', scope).href;
-const assets = [
-  new URL('manifest.webmanifest', scope).href,
-  new URL('study-icon.svg', scope).href
-];
+const splitAnswerSheets = new Set([5,9,12,15,21,23,24]);
+const exercisePages = Array.from({length:48}, (_, index) => 'p' + (155 + index));
+const answerPages = Array.from({length:24}, (_, index) => index + 1).flatMap(number =>
+  splitAnswerSheets.has(number) ? ['a' + number + '-1', 'a' + number + '-2'] : ['a' + number + '-1']
+);
+const assets = new Set([
+  'manifest.webmanifest',
+  'study-icon.svg',
+  ...[...exercisePages, ...answerPages].map(page => 'math-homework/' + page + '.jpg')
+].map(path => new URL(path, scope).href));
 const cachePrefix = 'study-trial-offline:' + scope + ':';
-const cacheName = cachePrefix + '3';
+const cacheName = cachePrefix + '4';
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -34,7 +40,7 @@ self.addEventListener('fetch', event => {
   url.hash = '';
   if (request.mode === 'navigate' && (url.href === scope || url.href === home)) {
     event.respondWith(loadPage(request));
-  } else if (assets.includes(url.href)) {
+  } else if (assets.has(url.href)) {
     event.respondWith(caches.open(cacheName).then(async cache => (await cache.match(url.href)) ?? fetch(request)));
   }
 });

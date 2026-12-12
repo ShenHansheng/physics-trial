@@ -153,6 +153,9 @@ dialog::backdrop{background:#11180fb3}
 .ink-paper{display:block;width:100%;aspect-ratio:900/620;border:1px solid var(--line);border-radius:5px;background-color:#fff;background-image:linear-gradient(#dfe7db 1px,transparent 1px),linear-gradient(90deg,#dfe7db 1px,transparent 1px);background-size:20px 20px}
 [data-ink-editor]{touch-action:none;cursor:crosshair}
 .ink-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:7px;margin-top:6px}
+.scan-pages{display:grid;gap:12px;margin:12px 0}
+.scan-pages a{display:block;overflow:hidden;border-radius:6px;background:white}
+.scan-pages img{display:block;width:100%;height:auto}
 .model-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .bullet-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
 @media(max-width:610px){.bullet-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.bullet-filters input{grid-column:1/-1}}
@@ -801,7 +804,44 @@ const physicsBank = [
 ];
 const retiredExamples = new Set(['q-distance','q-plane','q-gauss']);
 slabQuestion.chapter = 11;
-const sampleQuestions = [slabQuestion,...physicsBank];
+const mathSubjects = [
+  {key:'vector-field',title:'向量分析与场论',count:6},
+  {key:'complex-functions',title:'复变函数',count:13},
+  {key:'integral-transforms',title:'积分变换',count:5}
+];
+const splitAnswerSheets = new Set([5,9,12,15,21,23,24]);
+const mathModels = {
+  'vector-field': [
+    ['参数曲线的切向量','对位置向量逐分量求导，得到切向量。将其除以长度可得单位切向量。','曲线可微，求单位切向量时导数非零。'],
+    ['梯度与方向导数','把给定方向单位化，方向导数等于梯度与该单位向量的点积。','标量场可微，给定方向向量非零。'],
+    ['格林、高斯与斯托克斯公式','用边界与区域之间的积分关系，选择更容易计算的一侧。','先检查区域与场的光滑性、闭合条件和取向。']
+  ],
+  'complex-functions': [
+    ['柯西–黎曼方程','写成 u+iv，比较 uₓ=vᵧ 与 uᵧ=−vₓ。','要用它判定解析，可在邻域内检查一阶偏导连续且方程成立。'],
+    ['幂级数与洛朗展开','先确定中心与收敛区域，再用几何级数展开各因子。','每个几何级数的公比模小于 1，洛朗展开按给定圆环选择形式。'],
+    ['留数定理','找出围道内的孤立奇点，求留数之和，再乘 2πi。','围道正向，奇点不在围道上，其余所需区域内函数解析。']
+  ],
+  'integral-transforms': [
+    ['傅里叶变换的移位与尺度','先化成已知变换对的平移或伸缩，再应用对应性质。','统一正负号、角频率及归一化约定。'],
+    ['卷积定理','在变换域中把卷积化为乘积，或把乘积按原变换约定还原为卷积。','函数满足所用变换和卷积存在的条件。'],
+    ['拉普拉斯变换解初值问题','逐项变换微分方程，代入初值，解出 Y(s) 后反变换。','先确认变换存在，并区分每一阶导数对应的初值项。']
+  ]
+};
+let mathAssignmentNumber = 0;
+const mathAssignments = mathSubjects.flatMap(({key,title,count}) => Array.from({length:count},(_,offset) => {
+  const number = ++mathAssignmentNumber;
+  const firstPage = 153 + 2 * number;
+  return {
+    id:'homework-' + key + '-' + (offset+1),
+    chapter:key, title:'作业（' + (offset+1) + '）',
+    stem:'阅读扫描题页，按原题号记录解答。',
+    source:'《向量分析与场论，复变函数与积分变换习题集》 · PDF 第 ' + firstPage + '–' + (firstPage+1) + ' 页',
+    options:[], answer:'', breakpoints:[],
+    scans:['p'+firstPage,'p'+(firstPage+1)],
+    answerScans:splitAnswerSheets.has(number) ? ['a'+number+'-1','a'+number+'-2'] : ['a'+number+'-1']
+  };
+}));
+const sampleQuestions = [slabQuestion,...physicsBank,...mathAssignments];
 const icons = {
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8m-9 4h4"/>',
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',review:'<path d="M9 4h10v16H5V4h4m0-2h6v5H9zM8 11h8m-8 4h6"/>',
@@ -843,7 +883,8 @@ const uid = prefix => prefix + '-' + (crypto.randomUUID?.() ?? Date.now().toStri
 const collected = () => state.bullets.filter(bullet => state.collected.includes(bullet.id));
 const current = () => state.questions.find(q => q.id === state.questionId) ?? state.questions[0];
 const chapterKey = question => String(question.chapter ?? 'custom');
-const chapterTitle = key => physicsChapters[key] ? '第 ' + key + ' 章 · ' + physicsChapters[key] : '我的题库';
+const chapterTitle = key => physicsChapters[key] ? '第 ' + key + ' 章 · ' + physicsChapters[key] :
+  mathSubjects.find(subject => subject.key === key)?.title ?? '我的题库';
 const sourceSlide = question => Number(question.source?.match(/幻灯片\s*(\d+)/)?.[1] ?? Infinity);
 const chapterQuestions = question => state.questions.filter(item => chapterKey(item) === chapterKey(question))
   .sort((left,right) => sourceSlide(left) - sourceSlide(right));
@@ -1032,7 +1073,13 @@ function temporaryBullets() {
     return [{...item.yieldBullet,...saved.output,id:'part:' + item.key}];
   });
 }
-const arsenalForCurrent = () => [...collected(),...temporaryBullets()];
+const arsenalForCurrent = () => {
+  const q = current();
+  const models = q.scans ? mathModels[q.chapter].map(([title,principle,conditions], index) => ({
+    id:'math-model-' + q.chapter + '-' + (index + 1),kind:'model',title,principle,conditions
+  })) : [];
+  return [...models,...collected(),...temporaryBullets()];
+};
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(state)); }
   catch {
@@ -1139,7 +1186,7 @@ function questionLabel(q) {
 }
 function caseList(q) {
   const questions = chapterQuestions(q);
-  const chapters = [...new Set(state.questions.map(chapterKey))].sort((a,b) => a.localeCompare(b,'zh-CN',{numeric:true}));
+  const chapters = [...new Set(state.questions.map(chapterKey))];
   const options = chapters.map(key => {
     const count = state.questions.filter(item => chapterKey(item) === key).length;
     return '<option value="' + html(key) + '" ' + (key === chapterKey(q) ? 'selected' : '') + '>' + html(chapterTitle(key)) + '（' + count + '）</option>';
@@ -1163,11 +1210,12 @@ function renderPractice() {
     '<div class="workspace"><section class="work-area"><div class="work-heading"><h2><small>' + html(chapterTitle(chapterKey(parent))) + '</small>第 ' + number(i+1) + ' 题' + (parent.title ? ' · ' + html(parent.title) : '') + '</h2>' +
     '<div class="segment" role="group" aria-label="本题模式"><button data-mode="normal" aria-pressed="' + (r.mode === 'normal') + '">常规作答</button><button data-mode="trial" aria-pressed="' + (r.mode === 'trial') + '">' + icon('bolt') + '论破</button></div></div>' +
     '<article class="sheet">' + (q.parent ? partHeader(parent,q) : '') +
-    '<h3 class="stem" id="question-stem">' + html(q.stem) + '</h3>' + figureMarkup(q.figure) +
+    '<h3 class="stem" id="question-stem">' + html(q.stem) + '</h3>' + figureMarkup(q.figure) + (q.scans ? scanPages(q.scans,'作业原页') : '') +
     (!q.parent && q.source ? '<small class="muted part-source">' + html(q.source) + '</small>' : '') +
     (q.parent ? partStatus(parent,q,r) : '') +
     (blocked ? '' : (r.mode === 'normal' ? normalPanel(q,r.normal) : trialPanel(q,r.trial)) + (q.parent ? outputPanel(q,r) : '')) + '</article>' +
-    '<div class="actions"><button class="btn outline" data-question="' + html(questions[i-1]?.id ?? '') + '" ' + (!i?'disabled':'') + '>' + icon('left') + '上一题</button><button class="btn outline" data-question="' + html(questions[i+1]?.id ?? '') + '" ' + (!questions[i+1]?'disabled':'') + '>下一题' + icon('right') + '</button><button class="btn ghost spacer" data-action="mapping">编辑论破规则</button></div></section>' +
+    '<div class="actions"><button class="btn outline" data-question="' + html(questions[i-1]?.id ?? '') + '" ' + (!i?'disabled':'') + '>' + icon('left') + '上一题</button><button class="btn outline" data-question="' + html(questions[i+1]?.id ?? '') + '" ' + (!questions[i+1]?'disabled':'') + '>下一题' + icon('right') + '</button>' +
+    (q.scans ? '' : '<button class="btn ghost spacer" data-action="mapping">编辑论破规则</button>') + '</div></section>' +
     caseList(parent) + '</div>';
 }
 function slabFigure() {
@@ -1232,8 +1280,17 @@ function answerText(q) {
   return q.options.length ? q.answer.map(i => String.fromCharCode(65+i) + '．' + q.options[i]).join('　') : q.answer;
 }
 function reference(q) {
+  if (q.answerScans) return '<p class="answer-line">参考答案与提示</p>' + scanPages(q.answerScans,'参考答案');
   return '<p class="answer-line">参考答案 · ' + html(answerText(q)) + '</p>' +
     (q.explanation ? '<p>' + html(q.explanation) + '</p>' : '');
+}
+function scanPages(pages,label) {
+  return '<div class="scan-pages">' + pages.map((page,index) => {
+    const path = './math-homework/' + encodeURIComponent(page) + '.jpg';
+    const description = label + ' · ' + (index+1) + '/' + pages.length;
+    return '<a href="' + path + '" target="_blank" rel="noopener" title="打开原图">' +
+      '<img loading="lazy" src="' + path + '" alt="' + html(description) + '"></a>';
+  }).join('') + '</div>';
 }
 function normalPanel(q,normal) {
   const result = normal.result;
@@ -1291,7 +1348,7 @@ function trialPanel(q,t) {
     '<div class="step-title">1．选中关键条件</div>' + (claims ? '<p class="claim" id="claim-text">' + html(q.claim) + '</p>' : '') +
     '<div class="clue-picks">' + clues.map(clue => '<button data-clue="' + html(clue) + '" aria-pressed="' + (t.target === clue) + '">' + html(clue) + '</button>').join('') + '</div>' +
     '<label class="field">我的切入点<input id="trial-target" value="' + html(t.target) + '" placeholder="从题干摘录，或写下你发现的条件"></label>' +
-    '<button class="btn ghost" data-action="use-selection">使用选中的原文</button>' +
+    (q.scans ? '' : '<button class="btn ghost" data-action="use-selection">使用选中的原文</button>') +
     '<div class="step-title">2．选择言弹</div>' +
     (arsenal.length ? '<div class="stack" aria-label="可用言弹">' + arsenal.map((b,i) => '<button class="option" data-fire-bullet="' + html(b.id) + '" aria-pressed="' + (t.bulletId === b.id) + '"><span class="letter">' + number(i+1) + '</span><span>' + html(b.title) + (b.origin ? '<small>本题言弹 · ' + (b.origin === 'reference'?'参考结论':'自行整理') + '</small>' : b.kind === 'model' ? '<small>模型言弹</small>' : '') +
     (t.bulletId === b.id ? (b.recognition ? '<small>' + html(b.recognition) + '</small>' : '') + '<small>' + html(b.principle) + '</small>' +
